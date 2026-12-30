@@ -7,9 +7,12 @@ Captures native WordBoundary timestamps with automatic syllable-weighted fallbac
 
 import asyncio
 import json
+import math
 import re
+import struct
 import subprocess
 import sys
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -281,6 +284,97 @@ def find_keyword_times(
     return results
 
 
+VISEME_CODES = ["closed", "mm", "aa", "oo", "ee", "smile_open"]
+_VI_TONE_MAP = str.maketrans(
+    "àáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ",
+    "aaaaaăăăăăâââââeeeeeêêêêêiiiiioooooôôôôôơơơơơuuuuuưưưưưyyyyy",
+)
+
+
+def classify_vietnamese_viseme(word_text: str, progress_u: float) -> int:
+    """Map a spoken Vietnamese/English syllable at progress u (0..1) to VISEME_CODES index."""
+    clean = re.sub(r"[^a-zA-ZÀ-ỹ]", "", word_text.lower()).translate(_VI_TONE_MAP)
+    if not clean:
+        return 0  # closed
+    if progress_u < 0.22 and clean[0] in "mbp":
+        return 1  # mm
+    if progress_u > 0.84 and clean[-1] in "mp":
+        return 1  # mm
+    if any(ch in clean for ch in "aăâ"):
+        return 2  # aa
+    if any(ch in clean for ch in "oôơuư"):
+        return 3  # oo
+    if any(ch in clean for ch in "eêiy"):
+        return 4  # ee
+    return 2  # aa
+
+
+def build_hybrid_lipsync(
+    wav_path: Path, all_words: list[dict[str, Any]], fps: int = 30
+) -> dict[str, Any]:
+    """Compute deterministic 30fps hybrid Audio-RMS envelope + Vietnamese vowel visemes from WAV + WordBoundary."""
+    rms_per_frame: list[float] = []
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        nch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        total_samples = wf.getnframes()
+        samples_per_frame = max(1, int(round(sr / float(fps))))
+        n_frames = max(1, int(math.ceil(total_samples / float(samples_per_frame))))
+
+        for _ in range(n_frames):
+            raw = wf.readframes(samples_per_frame)
+            if not raw:
+                rms_per_frame.append(0.0)
+                continue
+            if sw == 2:
+                count = len(raw) // 2
+                vals = struct.unpack(f"<{count}h", raw)
+                # Downsample stride by channels (or every 4th sample) for speed while preserving accuracy
+                step = max(1, nch * 2)
+                sq_sum = 0.0
+                n_used = 0
+                for i in range(0, count, step):
+                    v = vals[i] / 32768.0
+                    sq_sum += v * v
+                    n_used += 1
+                rms_per_frame.append(math.sqrt(sq_sum / max(1, n_used)))
+            else:
+                rms_per_frame.append(0.0)
+
+    # Normalize RMS robustly using 95th percentile so voice loudness stays balanced across voices
+    non_zero = sorted(r for r in rms_per_frame if r > 0.004)
+    p95 = non_zero[int(len(non_zero) * 0.95)] if non_zero else 0.15
+    norm_div = max(0.04, p95)
+
+    # Build frame-by-frame [rms_norm, viseme_idx] with mild 2-frame smoothing
+    frames: list[list[Any]] = []
+    w_idx = 0
+    n_words = len(all_words)
+    prev_rms = 0.0
+    for f_i, raw_r in enumerate(rms_per_frame):
+        t = f_i / float(fps)
+        rms_norm = min(1.0, raw_r / norm_div)
+        rms_smooth = round(0.65 * rms_norm + 0.35 * prev_rms, 3)
+        prev_rms = rms_smooth
+
+        while w_idx < n_words and all_words[w_idx]["end"] < t:
+            w_idx += 1
+
+        vis_code = 0
+        if rms_smooth > 0.08:
+            if w_idx < n_words and all_words[w_idx]["start"] <= t <= all_words[w_idx]["end"]:
+                w = all_words[w_idx]
+                u = (t - w["start"]) / max(0.05, w["end"] - w["start"])
+                vis_code = classify_vietnamese_viseme(w["text"], u)
+            else:
+                # Fallback to open vowel if audio energy is clearly present between timestamps
+                vis_code = 2 if rms_smooth > 0.35 else 4
+        frames.append([rms_smooth, vis_code])
+
+    return {"fps": fps, "visemes": VISEME_CODES, "frames": frames}
+
+
 async def run(config_path: Path, build_dir: Path) -> None:
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     audio_cfg = cfg["audio"]
@@ -295,7 +389,7 @@ async def run(config_path: Path, build_dir: Path) -> None:
     tts_dir = build_dir / "tts_scenes"
     tts_dir.mkdir(parents=True, exist_ok=True)
 
-    timeline_scenes, all_chunks, all_sfx, scene_wavs = [], [], [], []
+    timeline_scenes, all_chunks, all_sfx, all_global_words, scene_wavs = [], [], [], [], []
     cursor = 0.0
 
     for idx, sc in enumerate(cfg["scenes"]):
@@ -320,6 +414,7 @@ async def run(config_path: Path, build_dir: Path) -> None:
             {"text": w["text"], "start": round(scene_start + w["start"], 4), "end": round(scene_start + w["end"], 4)}
             for w in local_words
         ]
+        all_global_words.extend(global_words)
         all_chunks.extend(group_words_into_chunks(global_words, max_words=max_words))
 
         scene_sfx = []
@@ -332,6 +427,10 @@ async def run(config_path: Path, build_dir: Path) -> None:
         for pill in sc.get("callout_pills", []):
             if pill.get("text"):
                 kw_list.append(pill["text"])
+        for actor in sc.get("actors", []):
+            for cue in actor.get("cues", []):
+                if cue.get("at_keyword"):
+                    kw_list.append(cue["at_keyword"])
         kw_times_local = find_keyword_times(local_words, kw_list, actual_dur)
         kw_times = {
             k: {"time": round(scene_start + v["time_local"], 4), "frac": v["frac"]}
@@ -349,6 +448,8 @@ async def run(config_path: Path, build_dir: Path) -> None:
                 "speech_end": round(scene_start + actual_dur, 4),
                 "end": round(scene_end, 4),
                 "duration": round(scene_dur, 4),
+                "words": global_words,
+                "actors": sc.get("actors", []),
                 "callout_pills": sc.get("callout_pills", []),
                 "keyword_times": kw_times,
                 "qa_sample_fracs": sc.get("qa_sample_fracs", [0.35, 0.78]),
@@ -364,6 +465,8 @@ async def run(config_path: Path, build_dir: Path) -> None:
         timeline_scenes[-1]["end"] = round(final_audio_dur, 4)
         timeline_scenes[-1]["duration"] = round(final_audio_dur - timeline_scenes[-1]["start"], 4)
 
+    lipsync_data = build_hybrid_lipsync(voiceover_wav, all_global_words, fps=int(cfg["video"]["fps"]))
+
     timeline = {
         "episode_id": cfg["episode_id"],
         "title": cfg["title"],
@@ -375,9 +478,10 @@ async def run(config_path: Path, build_dir: Path) -> None:
         "scenes": timeline_scenes,
         "subtitle_chunks": all_chunks,
         "sfx_events": all_sfx,
+        "lipsync": lipsync_data,
     }
     (build_dir / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[TTS] Done: {final_audio_dur:.2f}s ({timeline['total_frames']} frames)")
+    print(f"[TTS] Done: {final_audio_dur:.2f}s ({timeline['total_frames']} frames, {len(lipsync_data['frames'])} lip-sync frames)")
 
 
 if __name__ == "__main__":

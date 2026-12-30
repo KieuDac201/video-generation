@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand Mascot Rig Studio — Interactive Workbench</title>
+  <style>
+    :root {
+      --bg: #151922;
+      --panel: #1E2430;
+      --panel-2: #272F40;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #F4F6FA;
+      --muted: #9AA5B8;
+      --accent: #F6B73C;
+      --accent-2: #2E4E7E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 9 / 16;
+      background: radial-gradient(circle at 50% 30%, #FFFDF8 0%, #F7EFE0 70%, #EFE2CB 100%);
+      border-radius: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .safezone-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .safezone-overlay.visible { display: block; }
+    .sz-top { position: absolute; top: 0; left: 0; right: 0; height: 11%; background: rgba(230, 57, 70, 0.18); border-bottom: 1.5px dashed rgba(230, 57, 70, 0.7); }
+    .sz-right { position: absolute; top: 45%; right: 0; width: 17%; bottom: 18%; background: rgba(230, 57, 70, 0.18); border-left: 1.5px dashed rgba(230, 57, 70, 0.7); }
+    .sz-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 18%; background: rgba(230, 57, 70, 0.18); border-top: 1.5px dashed rgba(230, 57, 70, 0.7); }
+    .playback-bar {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .playback-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .controls-col {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - 40px);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(246, 183, 60, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(246, 183, 60, 0.4);
+    }
+    .section h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    button:hover { border-color: rgba(246, 183, 60, 0.55); transform: translateY(-1px); }
+    button.active {
+      background: var(--accent);
+      color: #1A1610;
+      border-color: var(--accent);
+    }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .code-box {
+      background: #0F131B;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #C7D4EC;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status-pill {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-col">
+    <div class="phone-frame">
+      <svg id="studio-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="floor-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE7A8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#FFE7A8" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="540" cy="820" r="460" fill="url(#floor-glow)" />
+        <ellipse cx="540" cy="1340" rx="340" ry="44" fill="#E3D4BC" opacity="0.55" />
+        <g id="actor-layer"></g>
+        <text id="demo-sub" x="540" y="1505" text-anchor="middle" font-family="system-ui, sans-serif" font-size="44" font-weight="800" fill="#1D1B1A"></text>
+      </svg>
+      <div id="safezone" class="safezone-overlay">
+        <div class="sz-top"></div>
+        <div class="sz-right"></div>
+        <div class="sz-bottom"></div>
+      </div>
+    </div>
+    <div class="playback-bar">
+      <button id="btn-play" class="active">⏸ Pause</button>
+      <input id="time-slider" type="range" min="0" max="6" step="0.033" value="0" />
+      <span id="time-readout" class="status-pill">0.00s</span>
+      <button id="btn-safezone">Safe Zone</button>
+    </div>
+  </div>
+
+  <div class="controls-col">
+    <div class="header">
+      <div>
+        <h1>🎭 Brand Mascot Rig Studio</h1>
+        <div class="status-pill">14-Joint Modular SVG Puppet Rig · Rive-Ready Adapter</div>
+      </div>
+      <span class="badge">V1 Production</span>
+    </div>
+
+    <div class="section">
+      <h2>1. Skin (Shared Skeleton)</h2>
+      <div id="skin-btns" class="btn-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>2. Biểu cảm (8 Emotions)</h2>
+      <div id="emotion-btns" class="btn-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>3. Tư thế (8 Poses)</h2>
+      <div id="pose-btns" class="btn-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>4. Hành động (Actions) &amp; Hiệu ứng Comic (FX)</h2>
+      <div class="row">
+        <div id="action-btns" class="btn-grid"></div>
+        <div id="fx-btns" class="btn-grid"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>5. Hướng nhìn (LookAt) &amp; Lật hướng (Flip)</h2>
+      <div id="look-btns" class="btn-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>6. Lip-Sync Tester (Hybrid Vietnamese Visemes)</h2>
+      <div id="lipsync-btns" class="btn-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>7. Declarative Cue Snippet (episode.json)</h2>
+      <div id="cue-json" class="code-box"></div>
+    </div>
+  </div>
+
+  <script src="skins.js"></script>
+  <script src="poses.js"></script>
+  <script src="lipsync.js"></script>
+  <script src="svg_rig.js"></script>
+  <script src="mascot_adapter.js"></script>
+  <script>
+    const layer = document.getElementById("actor-layer");
+    const subText = document.getElementById("demo-sub");
+    const cueJsonEl = document.getElementById("cue-json");
+    const timeSlider = document.getElementById("time-slider");
+    const timeReadout = document.getElementById("time-readout");
+    const btnPlay = document.getElementById("btn-play");
+    const btnSafezone = document.getElementById("btn-safezone");
+    const safezoneEl = document.getElementById("safezone");
+
+    const state = {
+      skin: "brand_mascot",
+      pose: "thumbs_up",
+      prevPose: "thumbs_up",
+      poseChangedAt: -10,
+      emotion: "happy",
+      action: "none",
+      fx: "auto",
+      lookAt: "camera",
+      flipX: false,
+      lipMode: "demo", // demo | off | closed | mm | aa | oo | ee | smile_open
+      playing: true,
+      t: 0,
+    };
+
+    const adapter = new SvgRigAdapter({ id: "studio_host", skin: state.skin }).mount(layer);
+
+    function makeButtons(containerId, items, getActive, onClick) {
+      const box = document.getElementById(containerId);
+      function refresh() {
+        box.innerHTML = "";
+        for (const it of items) {
+          const b = document.createElement("button");
+          b.textContent = it.label;
+          if (getActive(it.id)) b.classList.add("active");
+          b.onclick = () => {
+            onClick(it.id);
+            refresh();
+            updateCueJson();
+            renderFrame();
+          };
+          box.appendChild(b);
+        }
+      }
+      refresh();
+      return refresh;
+    }
+
+    makeButtons(
+      "skin-btns",
+      MascotSkins.all().map((s) => ({ id: s.id, label: s.displayName })),
+      (id) => state.skin === id,
+      (id) => {
+        state.skin = id;
+        adapter.setSkin(id);
+      }
+    );
+
+    makeButtons(
+      "emotion-btns",
+      Object.entries(MascotPoses.EMOTIONS).map(([id, e]) => ({ id, label: `${id} · ${e.label}` })),
+      (id) => state.emotion === id,
+      (id) => (state.emotion = id)
+    );
+
+    makeButtons(
+      "pose-btns",
+      Object.entries(MascotPoses.POSES).map(([id, p]) => ({ id, label: `${id} · ${p.label}` })),
+      (id) => state.pose === id,
+      (id) => {
+        state.prevPose = state.pose;
+        state.pose = id;
+        state.poseChangedAt = state.t;
+      }
+    );
+
+    makeButtons(
+      "action-btns",
+      Object.entries(MascotPoses.ACTIONS).map(([id, a]) => ({ id, label: a.label })),
+      (id) => state.action === id,
+      (id) => (state.action = id)
+    );
+
+    makeButtons(
+      "fx-btns",
+      [{ id: "auto", label: "FX: Tự động" }].concat(
+        Object.entries(MascotPoses.FX).map(([id, f]) => ({ id, label: `FX: ${f.label}` }))
+      ),
+      (id) => state.fx === id,
+      (id) => (state.fx = id)
+    );
+
+    const lookItems = [
+      { id: "camera", label: "Nhìn Camera" },
+      { id: "left", label: "Nhìn Trái" },
+      { id: "right", label: "Nhìn Phải" },
+      { id: "up_right", label: "Ngước Phải" },
+      { id: "flip", label: "↔ Lật trái/phải" },
+    ];
+    makeButtons(
+      "look-btns",
+      lookItems,
+      (id) => (id === "flip" ? state.flipX : state.lookAt === id),
+      (id) => {
+        if (id === "flip") state.flipX = !state.flipX;
+        else state.lookAt = id;
+      }
+    );
+
+    const lipItems = [
+      { id: "demo", label: "🎙️ Demo nói tiếng Việt" },
+      { id: "off", label: "Im lặng (Biểu cảm)" },
+      ...MascotLipSync.VISEME_LIST.map((v) => ({ id: v, label: `Viseme: ${v}` })),
+    ];
+    makeButtons(
+      "lipsync-btns",
+      lipItems,
+      (id) => state.lipMode === id,
+      (id) => (state.lipMode = id)
+    );
+
+    function updateCueJson() {
+      const cue = {
+        at_frac: 0.0,
+        pose: state.pose,
+        emotion: state.emotion,
+        ...(state.action !== "none" ? { action: state.action } : {}),
+        ...(state.fx !== "auto" ? { fx: state.fx } : {}),
+        lookAt: state.lookAt,
+        speak: state.lipMode !== "off",
+      };
+      const snippet = {
+        id: "host",
+        skin: state.skin,
+        driver: "svg",
+        x: 540,
+        y: 1340,
+        scale: 1.0,
+        flipX: state.flipX,
+        cues: [cue],
+      };
+      cueJsonEl.textContent = JSON.stringify(snippet, null, 2);
+    }
+
+    function renderFrame() {
+      const u = Math.min(1, Math.max(0, (state.t - state.poseChangedAt) / 0.28));
+      const easeU = 1 - Math.pow(1 - u, 4);
+      const poseObj = MascotPoses.blendPose(
+        MascotPoses.getPose(state.prevPose),
+        MascotPoses.getPose(state.pose),
+        easeU
+      );
+      const lookMap = {
+        camera: { lookX: 0, lookY: 0 },
+        left: { lookX: -0.75, lookY: 0 },
+        right: { lookX: 0.75, lookY: 0 },
+        up_right: { lookX: 0.55, lookY: -0.55 },
+      };
+
+      let lipSync = { speaking: false, viseme: "closed", open: 0 };
+      if (state.lipMode === "demo") {
+        lipSync = MascotLipSync.evaluateDemoSpeech(state.t);
+        subText.textContent = `“${lipSync.syllable}” → [${lipSync.viseme}]`;
+      } else if (state.lipMode === "off") {
+        subText.textContent = "";
+      } else {
+        lipSync = { speaking: state.lipMode !== "closed", viseme: state.lipMode, open: 0.85 };
+        subText.textContent = `Viseme: [${state.lipMode}]`;
+      }
+
+      adapter.renderAt(
+        state.t,
+        {
+          x: 540,
+          y: 1340,
+          scale: 2.05,
+          flipX: state.flipX,
+          pose: state.pose,
+          poseObj,
+          emotion: state.emotion,
+          action: state.action,
+          fx: state.fx === "auto" ? undefined : state.fx,
+          ...(lookMap[state.lookAt] || {}),
+        },
+        lipSync
+      );
+      timeSlider.value = (state.t % 6).toFixed(3);
+      timeReadout.textContent = `${state.t.toFixed(2)}s`;
+    }
+
+    btnPlay.onclick = () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? "⏸ Pause" : "▶ Play";
+      btnPlay.classList.toggle("active", state.playing);
+    };
+
+    timeSlider.oninput = () => {
+      state.playing = false;
+      btnPlay.textContent = "▶ Play";
+      btnPlay.classList.remove("active");
+      state.t = parseFloat(timeSlider.value);
+      renderFrame();
+    };
+
+    btnSafezone.onclick = () => {
+      safezoneEl.classList.toggle("visible");
+      btnSafezone.classList.toggle("active");
+    };
+
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (state.playing) {
+        state.t += dt;
+        renderFrame();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    updateCueJson();
+    renderFrame();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

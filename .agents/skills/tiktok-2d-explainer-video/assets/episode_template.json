@@ -30,9 +30,37 @@
       "label": "Hook: Kết quả đẹp vs lỗi thường gặp",
       "step_badge": "",
       "narration": "Câu hook 3-5 giây đặt tương phản giữa kết quả mơ ước và nỗi đau phổ biến của người xem.",
+      "keywords": ["tương phản", "nỗi đau"],
       "qa_sample_fracs": [0.22, 0.78],
       "callout_pills": [
         { "text": "cùng 1 cách", "x": 310, "y": 430, "start_frac": 0.05, "end_frac": 0.48 }
+      ],
+      "actors": [
+        {
+          "id": "host",
+          "skin": "brand_mascot",
+          "driver": "svg",
+          "x": 310,
+          "y": 1340,
+          "scale": 1.05,
+          "flipX": false,
+          "cues": [
+            { "at_frac": 0.0, "pose": "shocked_hands_up", "emotion": "shocked", "fx": "exclaim", "lookAt": "right", "speak": true },
+            { "at_keyword": "nỗi đau", "pose": "thinking_chin", "emotion": "sweat_panic", "fx": "sweat", "lookAt": "camera", "speak": true }
+          ]
+        },
+        {
+          "id": "neighbor",
+          "skin": "neighbor_uncle",
+          "driver": "svg",
+          "x": 790,
+          "y": 1340,
+          "scale": 1.0,
+          "flipX": true,
+          "cues": [
+            { "at_frac": 0.0, "pose": "thumbs_up", "emotion": "proud", "fx": "sparkle", "lookAt": "left", "speak": false }
+          ]
+        }
       ],
       "sfx": [
         { "type": "sparkle", "at_frac": 0.06 },
@@ -44,9 +72,25 @@
       "label": "Mẹo 1: Nguyên lý nền tảng",
       "step_badge": "MẸO 1/N · NGUYÊN LÝ CỐT LÕI",
       "narration": "Giải thích ngắn gọn, trực quan mẹo đầu tiên kèm hình ảnh cắt lớp hoặc cận cảnh.",
+      "keywords": ["mẹo đầu tiên"],
       "qa_sample_fracs": [0.35, 0.78],
       "callout_pills": [
         { "text": "nhãn ngắn 2-4 từ", "x": 480, "y": 495, "start_frac": 0.14, "end_frac": 0.60, "variant": "gold" }
+      ],
+      "actors": [
+        {
+          "id": "host",
+          "skin": "brand_mascot",
+          "driver": "svg",
+          "x": 270,
+          "y": 1350,
+          "scale": 0.96,
+          "flipX": false,
+          "cues": [
+            { "at_frac": 0.0, "pose": "explain_open", "emotion": "curious", "fx": "question", "lookAt": "right", "speak": true },
+            { "at_keyword": "mẹo đầu tiên", "pose": "point_up", "emotion": "excited", "fx": "sparkle", "lookAt": "camera", "speak": true }
+          ]
+        }
       ],
       "sfx": [
         { "type": "whoosh", "at_frac": 0.02 },
@@ -62,6 +106,21 @@
       "qa_sample_fracs": [0.72],
       "callout_pills": [
         { "text": "⏩ thành quả", "x": 540, "y": 335, "start_frac": 0.08, "end_frac": 0.98, "variant": "gold" }
+      ],
+      "actors": [
+        {
+          "id": "host",
+          "skin": "brand_mascot",
+          "driver": "svg",
+          "x": 540,
+          "y": 1355,
+          "scale": 1.08,
+          "flipX": false,
+          "cues": [
+            { "at_frac": 0.0, "pose": "thumbs_up", "emotion": "happy", "action": "celebrate_jump", "fx": "sparkle", "lookAt": "camera", "speak": true },
+            { "at_frac": 0.55, "pose": "explain_open", "emotion": "proud", "action": "none", "fx": "sparkle", "lookAt": "camera", "speak": true }
+          ]
+        }
       ],
       "sfx": [
         { "type": "sparkle", "at_frac": 0.08 },

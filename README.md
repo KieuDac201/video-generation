@@ -53,27 +53,50 @@ flowchart LR
 | **Độ phân giải & FPS** | `1080×1920` (9:16), `30 fps`, H.264 MP4 |
 | **Thời lượng mục tiêu** | `60–75 giây` (tối ưu completion rate & watch time) |
 | **Tính thời sự & Xu hướng** | Chủ đề được `Trend Researcher` sàng lọc theo sức nóng thực tế tại thời điểm sản xuất |
+| **Nhân vật & Lip-Sync** | Brand Mascot Rig 14 khớp (3 skin, 8 biểu cảm, 8 tư thế, 2 hành động) + Hybrid Lip-Sync 30fps |
 | **Hook mở đầu** | Tương phản thị giác + xung đột câu chuyện trong `0–3 giây` đầu |
 | **Nhịp chuyển cảnh** | Biến đổi hình ảnh / camera / callout mỗi `6–10 giây` |
 | **Phụ đề** | Karaoke highlight theo từ, nằm gọn trong Safe Zone, giữ nguyên cụm từ tự nhiên |
 | **Âm thanh** | Chuẩn loudness `-14 LUFS`, giọng đọc rõ ràng nổi trên nền BGM |
-| **Kiểm định (QA)** | Duyệt keyframe trước khi render full + xác minh kỹ thuật (`ffprobe`, `volumedetect`) |
+| **Kiểm định (QA)** | Duyệt keyframe & contact sheet rig trước khi render full + xác minh kỹ thuật (`ffprobe`, `volumedetect`) |
 
 ---
 
-## 📁 Cấu trúc dự án (Dự kiến)
+## 🎭 Hệ thống Brand Mascot Rig (SVG Puppet + Rive-Ready Adapter)
 
-> Dự án hiện đang ở giai đoạn khởi tạo. Dưới đây là cấu trúc thư mục định hướng cho các thành phần trong pipeline:
+Thay vì vẽ lại nhân vật từ đầu cho mỗi video, dự án sử dụng bộ **Full-Body 2D Puppet Rig (14 khớp phân cấp)** theo phong cách *Warm Storybook Cel-Shaded*:
+
+- **Shared Skeleton + 3 Skin có sẵn (`mascot/skins.js`):**
+  - `brand_mascot`: Nhân vật thương hiệu chính (áo khoác sơ mi navy mở, áo thun vàng, ghim bóng đèn, kính tròn gọng vàng, tóc xoăn chỏm đôi có chuyển động phụ theo quán tính).
+  - `neighbor_uncle`: Chú hàng xóm / nhân vật đối trọng cho câu chuyện 3 hồi.
+  - `expert_doc`: Chuyên gia / bác sĩ giải thích kiến thức chuyên sâu.
+- **Bộ diễn hoạt V1 (`mascot/poses.js`):** 8 biểu cảm (`neutral`, `happy`, `excited`, `curious`, `thinking`, `shocked`, `sweat_panic`, `proud`), 8 tư thế (`idle_talk`, `explain_open`, `point_up`, `point_side`, `thinking_chin`, `shocked_hands_up`, `thumbs_up`, `hold_prop`), 2 hành động (`walk_in`, `celebrate_jump`) và 4 hiệu ứng comic (`sweat`, `question`, `exclaim`, `sparkle`).
+- **Hybrid Deterministic Lip-Sync (`mascot/lipsync.js` + `tts_generator.py`):** Kết hợp Audio RMS 30fps trực tiếp từ file WAV và ánh xạ nguyên âm tiếng Việt từ `WordBoundary` thành 6 khẩu hình (`closed`, `mm`, `aa`, `oo`, `ee`, `smile_open`).
+- **Kiến trúc Adapter tách rời (`mascot/mascot_adapter.js`):** Kịch bản `episode.json` điều khiển nhân vật theo dạng khai báo (`actors[].cues[]` theo `at_frac` hoặc `at_keyword`), chạy ngay bằng `SvgRigAdapter` và sẵn sàng cắm file **Rive (`.riv`)** qua `RiveAdapter` sau này mà không cần sửa kịch bản.
+- **Công cụ kiểm thử:** Mở [mascot/rig_studio.html](mascot/rig_studio.html) để thử trực tiếp mọi tư thế/biểu cảm/lip-sync, hoặc chạy `python3 mascot/qa_contact_sheet.py` để xuất ảnh contact sheet QA tự động.
+
+---
+
+## 📁 Cấu trúc dự án
 
 ```text
 video-generation/
-├── agents/          # Định nghĩa prompt & workflow cho 4 AI Agent (Trend Researcher, Planner, Reviewer, Producer)
-├── config/          # Cấu hình chủ đề, kịch bản, phân cảnh, lời thoại & SFX cho từng tập (JSON)
-├── assets/          # Style presets, hiệu ứng SVG/đồ họa, camera kit & template dùng chung
-├── renderer/        # Engine dựng hình 2D, hoạt ảnh và điều khiển camera theo thời gian thực
-├── scripts/         # Pipeline tự động hóa: cài đặt môi trường, TTS, trộn âm thanh, render & đóng gói MP4
-├── output/          # Thành phẩm video đầu ra (bản full và bản no-bgm)
-└── README.md        # Tài liệu tổng quan dự án
+├── .agents/skills/tiktok-2d-explainer-video/  # Workspace Skill 4-Agent hoàn chỉnh
+│   ├── SKILL.md                               # Runbook điều phối Trend Researcher → Planner ⇄ Reviewer → Producer
+│   ├── assets/                                # Style presets, camera_kit.js, svg_fx_defs.xml, episode_template.json, mascot/
+│   ├── references/                            # Shot recipes, hướng dẫn mỹ thuật 6-layer & checklist QA
+│   └── scripts/                               # Pipeline tự động: setup_env, tts_generator (+lip-sync), audio_mixer, render_frames, build_video
+├── mascot/                                    # Thư viện Brand Mascot Rig (module chính)
+│   ├── concept_art/                           # Bộ Concept Art gốc (Unisex chính thức + 2 phương án tham khảo)
+│   ├── skins.js                               # 3 skin dùng chung khung xương + API đăng ký skin mới
+│   ├── poses.js                               # 8 poses, 8 emotions, 2 actions & 4 comic FX
+│   ├── lipsync.js                             # Engine lip-sync 30fps tiếng Việt tất định
+│   ├── svg_rig.js                             # Full-body 14-joint SVG Puppet Rig
+│   ├── mascot_adapter.js                      # Pluggable SvgRigAdapter / RiveAdapter + MascotStage
+│   ├── rig_studio.html                        # Interactive Rig Studio thử trực tiếp biểu cảm/pose/lip-sync
+│   ├── qa_contact_sheet.py                    # Script Playwright xuất Contact Sheet QA tự động
+│   └── qa_output/                             # Ảnh contact sheet kiểm định rig
+└── README.md                                  # Tài liệu tổng quan dự án
 ```
 
 ---
@@ -81,15 +104,14 @@ video-generation/
 ## 🗺️ Lộ trình phát triển (Roadmap)
 
 - [x] Khởi tạo kho lưu trữ và định nghĩa kiến trúc 4-Agent/tiêu chuẩn sản xuất video viral.
-- [ ] Xây dựng `Trend Researcher Agent` có khả năng quét xu hướng thực tế và chấm điểm tiềm năng viral cho chủ đề.
-- [ ] Xây dựng bộ script cốt lõi (`setup_env`, `tts_generator`, `audio_mixer`, `render_frames`, `build_video`).
-- [ ] Bổ sung thư viện tài nguyên đồ họa 2D (`style_presets`, `camera_kit`, `svg_fx_defs`) và bộ mẫu kịch bản.
-- [ ] Tích hợp kiểm định tự động (*Keyframe QA*, kiểm tra Safe Zone, kiểm tra loudness `-14 LUFS`).
-- [ ] Hỗ trợ đa phong cách hình ảnh (Storybook, Pop, Cosmos, Sketch) và đa ngôn ngữ (Tiếng Việt / Tiếng Anh).
-- [ ] Bổ sung ví dụ mẫu hoàn chỉnh từ bước săn trend đến file MP4 thành phẩm.
+- [x] Tích hợp `tiktok_trend_researcher` (xuất 5 chủ đề viral cho owner chọn trước khi giao `Planner`) vào workspace skill.
+- [x] Hoàn thiện bộ script cốt lõi (`setup_env`, `tts_generator`, `audio_mixer`, `render_frames`, `build_video`) và thư viện đồ họa 2D.
+- [x] Thiết kế Concept Art và xây dựng **Brand Mascot Rig V1** (14-joint SVG Puppet, 3 skins, 8 emotions, 8 poses, 2 actions, Hybrid Lip-Sync 30fps, Rive-ready Adapter, Interactive Rig Studio & Contact Sheet QA).
+- [ ] Bổ sung file `.riv` (Rive Editor) để kích hoạt `RiveAdapter` khi cần biến dạng mesh nâng cao.
+- [ ] Sản xuất và đính kèm tập video mẫu hoàn chỉnh từ bước săn trend đến file MP4 thành phẩm.
 
 ---
 
 ## 🤝 Đóng góp
 
-Mọi ý tưởng cải tiến kịch bản viral, phong cách hình ảnh, tối ưu tốc độ render hoặc hiệu ứng âm thanh đều được hoan nghênh. Hãy tạo **Issue** hoặc gửi **Pull Request** để cùng phát triển dự án.
+Mọi ý tưởng cải tiến kịch bản viral, bổ sung skin/pose cho Mascot Rig, tối ưu tốc độ render hoặc hiệu ứng âm thanh đều được hoan nghênh. Hãy tạo **Issue** hoặc gửi **Pull Request** để cùng phát triển dự án.
