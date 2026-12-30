@@ -1,0 +1,89 @@
+/*
+ * 4 Distinct Visual Style Presets for TikTok 2D Explainers
+ * Apply on <body class="theme-storybook"> (default), "theme-pop", "theme-cosmos", or "theme-sketch".
+ */
+
+:root,
+body.theme-storybook {
+  --bg-sky: #87d4ff;
+  --pill-bg: #ffffff;
+  --pill-ink: #1a1918;
+  --pill-border: #1d1b1a;
+  --pill-red-bg: #fff1f0;
+  --pill-red-ink: #c81e1e;
+  --pill-gold-bg: #fff9db;
+  --pill-gold-ink: #1d1b1a;
+  --badge-bg: rgba(29, 27, 26, 0.86);
+  --badge-ink: #ffe033;
+  --badge-border: #ffffff;
+  --cta-bg: #ffffff;
+  --cta-ink: #1d1b1a;
+  --cta-border: #1d1b1a;
+  --sub-fill: #ffffff;
+  --sub-active: #ffe033;
+  --sub-spoken: #fff6c2;
+  --sub-stroke: #151413;
+}
+
+body.theme-pop {
+  --bg-sky: #ffe66d;
+  --pill-bg: #ffffff;
+  --pill-ink: #111827;
+  --pill-border: #111827;
+  --pill-red-bg: #ff4d6d;
+  --pill-red-ink: #ffffff;
+  --pill-gold-bg: #06d6a0;
+  --pill-gold-ink: #0b132b;
+  --badge-bg: #111827;
+  --badge-ink: #00f5d4;
+  --badge-border: #ffe66d;
+  --cta-bg: #ffffff;
+  --cta-ink: #111827;
+  --cta-border: #111827;
+  --sub-fill: #ffffff;
+  --sub-active: #00f5d4;
+  --sub-spoken: #d8fff8;
+  --sub-stroke: #0b132b;
+}
+
+body.theme-cosmos {
+  --bg-sky: #131a36;
+  --pill-bg: #1e293b;
+  --pill-ink: #f8fafc;
+  --pill-border: #94a3b8;
+  --pill-red-bg: #7f1d1d;
+  --pill-red-ink: #fecaca;
+  --pill-gold-bg: #fef08a;
+  --pill-gold-ink: #1e1b4b;
+  --badge-bg: rgba(15, 23, 42, 0.92);
+  --badge-ink: #38bdf8;
+  --badge-border: #38bdf8;
+  --cta-bg: #0f172a;
+  --cta-ink: #f8fafc;
+  --cta-border: #fbbf24;
+  --sub-fill: #f8fafc;
+  --sub-active: #fbbf24;
+  --sub-spoken: #bae6fd;
+  --sub-stroke: #090d1e;
+}
+
+body.theme-sketch {
+  --bg-sky: #f6f1e7;
+  --pill-bg: #fffdf8;
+  --pill-ink: #2b2118;
+  --pill-border: #2b2118;
+  --pill-red-bg: #fde8e4;
+  --pill-red-ink: #b9381f;
+  --pill-gold-bg: #fef3c7;
+  --pill-gold-ink: #2b2118;
+  --badge-bg: #2b2118;
+  --badge-ink: #f6ad55;
+  --badge-border: #fffdf8;
+  --cta-bg: #fffdf8;
+  --cta-ink: #2b2118;
+  --cta-border: #2b2118;
+  --sub-fill: #fffdf8;
+  --sub-active: #f59e0b;
+  --sub-spoken: #fde68a;
+  --sub-stroke: #2b2118;
+}

@@ -1,0 +1,72 @@
+{
+  "episode_id": "my_topic_tiktok",
+  "title": "6 Bí Quyết <Chủ Đề> Chuẩn TikTok",
+  "cta_text": "💬 Bạn đang vướng bước nào nhất?<br/>Bình luận bên dưới nhé!",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "audio": {
+    "voice": "vi-VN-HoaiMyNeural",
+    "rate": "+6%",
+    "pitch": "+0Hz",
+    "scene_pause_sec": 0.24,
+    "tail_pad_sec": 0.65,
+    "bgm_bpm": 108.0,
+    "bgm_volume_db": -19.0,
+    "sfx_volume_db": -6.0,
+    "target_lufs": -14.0
+  },
+  "subtitles": {
+    "y_percent": 70,
+    "max_width_px": 780,
+    "max_words_per_chunk": 3,
+    "font_family": "Baloo 2"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "label": "Hook: Kết quả đẹp vs lỗi thường gặp",
+      "step_badge": "",
+      "narration": "Câu hook 3-5 giây đặt tương phản giữa kết quả mơ ước và nỗi đau phổ biến của người xem.",
+      "qa_sample_fracs": [0.22, 0.78],
+      "callout_pills": [
+        { "text": "cùng 1 cách", "x": 310, "y": 430, "start_frac": 0.05, "end_frac": 0.48 }
+      ],
+      "sfx": [
+        { "type": "sparkle", "at_frac": 0.06 },
+        { "type": "whoosh", "at_frac": 0.54 }
+      ]
+    },
+    {
+      "id": "tip_1",
+      "label": "Mẹo 1: Nguyên lý nền tảng",
+      "step_badge": "MẸO 1/N · NGUYÊN LÝ CỐT LÕI",
+      "narration": "Giải thích ngắn gọn, trực quan mẹo đầu tiên kèm hình ảnh cắt lớp hoặc cận cảnh.",
+      "qa_sample_fracs": [0.35, 0.78],
+      "callout_pills": [
+        { "text": "nhãn ngắn 2-4 từ", "x": 480, "y": 495, "start_frac": 0.14, "end_frac": 0.60, "variant": "gold" }
+      ],
+      "sfx": [
+        { "type": "whoosh", "at_frac": 0.02 },
+        { "type": "pop", "at_frac": 0.15 },
+        { "type": "sparkle", "at_frac": 0.82 }
+      ]
+    },
+    {
+      "id": "payoff_cta",
+      "label": "Payoff & CTA nhẹ",
+      "step_badge": "",
+      "narration": "Kết thúc bằng thành quả rõ ràng và một câu hỏi gợi bình luận tự nhiên.",
+      "qa_sample_fracs": [0.72],
+      "callout_pills": [
+        { "text": "⏩ thành quả", "x": 540, "y": 335, "start_frac": 0.08, "end_frac": 0.98, "variant": "gold" }
+      ],
+      "sfx": [
+        { "type": "sparkle", "at_frac": 0.08 },
+        { "type": "pop", "at_frac": 0.54 }
+      ]
+    }
+  ]
+}
