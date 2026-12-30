@@ -62,16 +62,16 @@ flowchart LR
 
 ---
 
-## 🎭 Hệ thống Brand Mascot Rig (SVG Puppet + Rive-Ready Adapter)
+## 🎭 Hệ thống Brand Mascot Rig V2 (Cutout Puppet Rig + Rive-Ready Adapter)
 
-Thay vì vẽ lại nhân vật từ đầu cho mỗi video, dự án sử dụng bộ **Full-Body 2D Puppet Rig (14 khớp phân cấp)** theo phong cách *Warm Storybook Cel-Shaded*:
+Thay vì vẽ lại nhân vật bằng hình học đơn giản cho mỗi video, dự án sử dụng kiến trúc **Spine/Live2D-style 14-Joint Cutout Puppet Rig**: các bộ phận đầu, 9 biểu cảm (gồm frame chớp mắt thật), thân áo, tay 2 đốt có xắn cổ tay, 5 bàn tay đổi tư thế, chân & giày được tách lớp không viền trắng (39 file WebP ~600 KB) trực tiếp từ Concept Art — giữ độ giống **>95%** ảnh mẫu AI nhưng vẫn diễn hoạt toàn thân linh hoạt:
 
-- **Shared Skeleton + 3 Skin có sẵn (`mascot/skins.js`):**
-  - `brand_mascot`: Nhân vật thương hiệu chính (áo khoác sơ mi navy mở, áo thun vàng, ghim bóng đèn, kính tròn gọng vàng, tóc xoăn chỏm đôi có chuyển động phụ theo quán tính).
-  - `neighbor_uncle`: Chú hàng xóm / nhân vật đối trọng cho câu chuyện 3 hồi.
-  - `expert_doc`: Chuyên gia / bác sĩ giải thích kiến thức chuyên sâu.
-- **Bộ diễn hoạt V1 (`mascot/poses.js`):** 8 biểu cảm (`neutral`, `happy`, `excited`, `curious`, `thinking`, `shocked`, `sweat_panic`, `proud`), 8 tư thế (`idle_talk`, `explain_open`, `point_up`, `point_side`, `thinking_chin`, `shocked_hands_up`, `thumbs_up`, `hold_prop`), 2 hành động (`walk_in`, `celebrate_jump`) và 4 hiệu ứng comic (`sweat`, `question`, `exclaim`, `sparkle`).
-- **Hybrid Deterministic Lip-Sync (`mascot/lipsync.js` + `tts_generator.py`):** Kết hợp Audio RMS 30fps trực tiếp từ file WAV và ánh xạ nguyên âm tiếng Việt từ `WordBoundary` thành 6 khẩu hình (`closed`, `mm`, `aa`, `oo`, `ee`, `smile_open`).
+- **Shared Skeleton + 3 Skin chuẩn studio (`mascot/skins.js` + `mascot/sprites/`):**
+  - `brand_mascot`: Nhân vật thương hiệu chính Concept 3 (áo khoác sơ mi navy mở, áo thun vàng, ghim bóng đèn, kính tròn gọng vàng, tóc xoăn chỏm đôi — full 2 đốt tay/chân + 5 bàn tay + 9 biểu cảm đầu).
+  - `neighbor_uncle`: Chú hàng xóm / nhân vật đối trọng cùng phong cách Warm Storybook.
+  - `expert_doc`: Chuyên gia / bác sĩ áo blouse trắng cùng phong cách Warm Storybook.
+- **Bộ diễn hoạt V2 (`mascot/poses.js`):** 8 biểu cảm (`neutral`, `happy`, `excited`, `curious`, `thinking`, `shocked`, `sweat_panic`, `proud`), 8 tư thế (`idle_talk`, `explain_open`, `point_up`, `point_side`, `thinking_chin`, `shocked_hands_up`, `thumbs_up`, `hold_prop`), 2 hành động (`walk_in`, `celebrate_jump`) và 4 hiệu ứng comic (`sweat`, `question`, `exclaim`, `sparkle`).
+- **Hybrid Deterministic Lip-Sync (`mascot/lipsync.js` + `tts_generator.py`):** Khi đứng im giữ nguyên 100% nét miệng AI; khi nói tự động phủ khẩu hình 30fps khớp Audio RMS + nguyên âm tiếng Việt (`closed`, `mm`, `aa`, `oo`, `ee`, `smile_open`).
 - **Kiến trúc Adapter tách rời (`mascot/mascot_adapter.js`):** Kịch bản `episode.json` điều khiển nhân vật theo dạng khai báo (`actors[].cues[]` theo `at_frac` hoặc `at_keyword`), chạy ngay bằng `SvgRigAdapter` và sẵn sàng cắm file **Rive (`.riv`)** qua `RiveAdapter` sau này mà không cần sửa kịch bản.
 - **Công cụ kiểm thử:** Mở [mascot/rig_studio.html](mascot/rig_studio.html) để thử trực tiếp mọi tư thế/biểu cảm/lip-sync, hoặc chạy `python3 mascot/qa_contact_sheet.py` để xuất ảnh contact sheet QA tự động.
 
@@ -86,16 +86,19 @@ video-generation/
 │   ├── assets/                                # Style presets, camera_kit.js, svg_fx_defs.xml, episode_template.json, mascot/
 │   ├── references/                            # Shot recipes, hướng dẫn mỹ thuật 6-layer & checklist QA
 │   └── scripts/                               # Pipeline tự động: setup_env, tts_generator (+lip-sync), audio_mixer, render_frames, build_video
-├── mascot/                                    # Thư viện Brand Mascot Rig (module chính)
-│   ├── concept_art/                           # Bộ Concept Art gốc (Unisex chính thức + 2 phương án tham khảo)
+├── mascot/                                    # Thư viện Brand Mascot Rig V2 (module chính)
+│   ├── concept_art/                           # Concept Art gốc & 7 sprite sheet chuẩn khóa phong cách
+│   ├── sprites/                               # 39 bộ phận puppet WebP trong suốt (~600 KB) cho 3 skin
+│   ├── build_sprites.py                       # Script tách nền flood-fill khử viền & sinh sprites_manifest.js
+│   ├── sprites_manifest.js                    # Manifest ánh xạ các bộ phận cho từng skin
 │   ├── skins.js                               # 3 skin dùng chung khung xương + API đăng ký skin mới
 │   ├── poses.js                               # 8 poses, 8 emotions, 2 actions & 4 comic FX
 │   ├── lipsync.js                             # Engine lip-sync 30fps tiếng Việt tất định
-│   ├── svg_rig.js                             # Full-body 14-joint SVG Puppet Rig
+│   ├── svg_rig.js                             # Spine-style 14-joint Cutout Puppet Rig V2
 │   ├── mascot_adapter.js                      # Pluggable SvgRigAdapter / RiveAdapter + MascotStage
 │   ├── rig_studio.html                        # Interactive Rig Studio thử trực tiếp biểu cảm/pose/lip-sync
 │   ├── qa_contact_sheet.py                    # Script Playwright xuất Contact Sheet QA tự động
-│   └── qa_output/                             # Ảnh contact sheet kiểm định rig
+│   └── qa_output/                             # Ảnh so sánh Concept vs Rig & Contact Sheet QA
 └── README.md                                  # Tài liệu tổng quan dự án
 ```
 

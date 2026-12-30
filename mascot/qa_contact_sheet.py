@@ -82,6 +82,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <div id="sheet-sub" class="sub"></div>
   <div id="root"></div>
 
+  <script src="sprites_manifest.js"></script>
   <script src="skins.js"></script>
   <script src="poses.js"></script>
   <script src="lipsync.js"></script>
@@ -123,7 +124,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         root.appendChild(g1);
 
         for (const [emoId, emoObj] of Object.entries(MascotPoses.EMOTIONS)) {
-          addCard(g1, emoId, emoObj.label, "-175 -465 350 280", (layer) => {
+          addCard(g1, emoId, emoObj.label, "-175 -485 350 285", (layer) => {
             const rig = new SvgMascotRig(layer, { id: `emo_${emoId}`, skin: "brand_mascot" });
             rig.renderAt(0.42, { x: 0, y: 0, scale: 1.0, pose: "idle_talk", emotion: emoId }, { speaking: false, viseme: "closed", open: 0 });
           });
@@ -145,7 +146,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ];
         for (const sd of skinDemos) {
           const sk = MascotSkins.get(sd.skin);
-          addCard(g2, sk.id, sk.displayName, "-220 -460 440 490", (layer) => {
+          addCard(g2, sk.id, sk.displayName, "-225 -485 450 515", (layer) => {
             const rig = new SvgMascotRig(layer, { id: `sk_${sd.skin}`, skin: sd.skin });
             rig.renderAt(0.35, { x: 0, y: 0, scale: 1.0, pose: sd.pose, emotion: sd.emotion }, { speaking: false, viseme: "closed", open: 0 });
           });
@@ -161,7 +162,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         root.appendChild(g3);
 
         for (const vis of MascotLipSync.VISEME_LIST) {
-          addCard(g3, vis, vis === "closed" ? "im lặng" : "đang nói", "-140 -425 280 215", (layer) => {
+          addCard(g3, vis, vis === "closed" ? "im lặng" : "đang nói", "-140 -450 280 225", (layer) => {
             const rig = new SvgMascotRig(layer, { id: `vis_${vis}`, skin: "brand_mascot" });
             rig.renderAt(0.25, { x: 0, y: 0, scale: 1.0, pose: "idle_talk", emotion: "neutral", fx: "none" }, { speaking: vis !== "closed", viseme: vis, open: 0.88 });
           });
@@ -250,6 +251,7 @@ def main() -> None:
                 ("poses_actions", "qa_poses_actions.png"),
             ]:
                 page.evaluate("(k) => window.renderSheet(k)", sheet_key)
+                page.wait_for_timeout(450)
                 out_path = out_dir / fname
                 page.screenshot(path=str(out_path), full_page=True)
                 print(f"[QA] Saved {out_path}")
