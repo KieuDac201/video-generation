@@ -23,7 +23,7 @@
 
 ```mermaid
 flowchart LR
-    T["📡 AI Trend Researcher<br/>(Quét xu hướng & chọn chủ đề dễ viral)"] --> B["🎯 Chọn chủ đề & 3 hướng sáng tạo"]
+    T["📡 AI Trend Researcher<br/>(Quét xu hướng & đề xuất 5 chủ đề viral)"] --> B["🎯 Owner chọn 1 trong 5 chủ đề"]
     B --> C["✍️ AI Planner<br/>(Kịch bản, Storyboard, Camera)"]
     C --> D{"🔍 AI Viral & Fact Reviewer<br/>(Kiểm duyệt độ chính xác & Hook)"}
     D -- "REVISE (Góp ý chỉnh sửa)" --> C
@@ -34,9 +34,9 @@ flowchart LR
 
 ### 5 giai đoạn cốt lõi
 
-1. **Nghiên cứu xu hướng & Săn chủ đề Viral (`Trend Researcher`):** Quét và phân tích các chủ đề đang nóng theo thời điểm hiện tại (sự kiện theo mùa/lễ, chủ đề được tìm kiếm cao, thảo luận nổi bật trên TikTok/mạng xã hội, góc nhìn mới từ các video đang lên xu hướng), đánh giá mức độ quan tâm, tính tranh luận/chia sẻ và đề xuất danh sách chủ đề kèm góc khai thác giàu tiềm năng viral nhất để chuyển giao cho `Planner`.
-2. **Định hướng sáng tạo (Creative Proposals):** Từ chủ đề viral được `Trend Researcher` đề xuất (hoặc kết hợp video tham khảo), xây dựng các hướng tiếp cận câu chuyện, nhân vật và phong cách thị giác phù hợp nhất trước khi đi vào kịch bản chi tiết.
-3. **Lập kế hoạch & Storyboard (`Planner`):** Tiếp nhận brief chủ đề từ `Trend Researcher`, xây dựng kịch bản nguyên bản theo cấu trúc 3 hồi, chia cảnh (6–8 cảnh cho thời lượng mục tiêu ~65–75 giây), xác định từ khóa đồng bộ chuyển động, callout ngắn gọn, chuyển động camera động (zoom/pan/tilt) và các điểm kích hoạt SFX.
+1. **Nghiên cứu xu hướng & Săn chủ đề Viral (`Trend Researcher`):** Quét và phân tích các chủ đề đang nóng theo thời điểm hiện tại (sự kiện theo mùa/lễ, chủ đề được tìm kiếm cao, thảo luận nổi bật trên TikTok/mạng xã hội, góc nhìn mới từ các video đang lên xu hướng), đánh giá mức độ quan tâm, tính tranh luận/chia sẻ và xuất ra **5 chủ đề giàu tiềm năng viral nhất** (kèm hook mở đầu và phong cách thị giác gợi ý) xếp hạng từ mạnh nhất đến thấp hơn.
+2. **Owner lựa chọn chủ đề (Topic Selection):** Owner xem nhanh 5 đề xuất từ `Trend Researcher` và chọn **1 chủ đề ưng ý nhất** (có thể giữ nguyên hoặc ghi chú chỉnh nhẹ) trước khi bàn giao sang bước viết kịch bản.
+3. **Lập kế hoạch & Storyboard (`Planner`):** Tiếp nhận brief chủ đề đã được owner chọn, xây dựng kịch bản nguyên bản theo cấu trúc 3 hồi, chia cảnh (6–8 cảnh cho thời lượng mục tiêu ~65–75 giây), xác định từ khóa đồng bộ chuyển động, callout ngắn gọn, chuyển động camera động (zoom/pan/tilt) và các điểm kích hoạt SFX.
 4. **Kiểm duyệt Viral & Sự thật (`Reviewer`):** Đánh giá chặt chẽ theo các tiêu chí:
    - Tính chính xác của thông tin/kiến thức.
    - Độ cuốn của **0–3 giây đầu** (tạo tò mò ngay lập tức, không mở bài rườm rà).
