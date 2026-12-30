@@ -19,30 +19,31 @@
 
 ---
 
-## 🏗️ Kiến trúc quy trình sản xuất (Pipeline)
+## 🏗️ Kiến trúc quy trình sản xuất khép kín (Closed-Loop Pipeline V2)
 
 ```mermaid
 flowchart LR
-    T["📡 AI Trend Researcher<br/>(Quét xu hướng & đề xuất 5 chủ đề viral)"] --> B["🎯 Owner chọn 1 trong 5 chủ đề"]
-    B --> C["✍️ AI Planner<br/>(Kịch bản, Storyboard, Camera)"]
-    C --> D{"🔍 AI Viral & Fact Reviewer<br/>(Kiểm duyệt độ chính xác & Hook)"}
-    D -- "REVISE (Góp ý chỉnh sửa)" --> C
-    D -- "APPROVED" --> E["🎙️ TTS + Audio Mixer<br/>(Giọng đọc, SFX, BGM -14 LUFS)"]
-    E --> F["🎨 2D Renderer & Visual QA<br/>(Kiểm tra Keyframe & Safe Zone)"]
-    F --> G["📦 Render MP4<br/>(Full + No-BGM)"]
+    K["🧠 Channel Knowledge<br/>(Trung vị & bài học kênh)"] --> T["📡 AI Trend Researcher<br/>(5 chủ đề viral)"]
+    T --> B["🎯 Owner chọn 1/5 chủ đề"]
+    B --> C["✍️ AI Multi-Hook & Retention Planner<br/>(≥5 Hook chấm điểm + Retention Timeline)"]
+    C --> D{"🔍 Gate A: Blueprint Reviewer<br/>(Fact-check & Retention)"}
+    D -- "REVISE" --> C
+    D -- "APPROVED" --> E["🎙️ Producer + Strict QA<br/>(TTS/Lip-Sync, Rig V3, Render MP4)"]
+    E --> F{"🎬 Gate B: Final Video Reviewer<br/>(Duyệt MP4, Hook 0-3s & LUFS)"}
+    F -- "REVISE" --> E
+    F -- "APPROVED" --> G["📦 Xuất MP4 + QA/Hypothesis"]
+    G --> H["📊 TikTok Analytics (24h/72h/7d)"]
+    H --> K
 ```
 
-### 5 giai đoạn cốt lõi
+### 6 giai đoạn cốt lõi
 
-1. **Nghiên cứu xu hướng & Săn chủ đề Viral (`Trend Researcher`):** Quét và phân tích các chủ đề đang nóng theo thời điểm hiện tại (sự kiện theo mùa/lễ, chủ đề được tìm kiếm cao, thảo luận nổi bật trên TikTok/mạng xã hội, góc nhìn mới từ các video đang lên xu hướng), đánh giá mức độ quan tâm, tính tranh luận/chia sẻ và xuất ra **5 chủ đề giàu tiềm năng viral nhất** (kèm hook mở đầu và phong cách thị giác gợi ý) xếp hạng từ mạnh nhất đến thấp hơn.
-2. **Owner lựa chọn chủ đề (Topic Selection):** Owner xem nhanh 5 đề xuất từ `Trend Researcher` và chọn **1 chủ đề ưng ý nhất** (có thể giữ nguyên hoặc ghi chú chỉnh nhẹ) trước khi bàn giao sang bước viết kịch bản.
-3. **Lập kế hoạch & Storyboard (`Planner`):** Tiếp nhận brief chủ đề đã được owner chọn, xây dựng kịch bản nguyên bản theo cấu trúc 3 hồi, chia cảnh (6–8 cảnh cho thời lượng mục tiêu ~65–75 giây), xác định từ khóa đồng bộ chuyển động, callout ngắn gọn, chuyển động camera động (zoom/pan/tilt) và các điểm kích hoạt SFX.
-4. **Kiểm duyệt Viral & Sự thật (`Reviewer`):** Đánh giá chặt chẽ theo các tiêu chí:
-   - Tính chính xác của thông tin/kiến thức.
-   - Độ cuốn của **0–3 giây đầu** (tạo tò mò ngay lập tức, không mở bài rườm rà).
-   - Nhịp điệu giữ chân người xem (thay đổi hình ảnh/ý tưởng mỗi 6–10 giây).
-   - Kết bài trọn vẹn câu chuyện và tự nhiên kêu gọi bình luận/vòng lặp (loop).
-5. **Sản xuất tự động & Kiểm định (`Producer`):** Sinh giọng đọc AI kèm mốc thời gian từng từ, phối trộn âm thanh, dựng cảnh hoạt hình/đồ họa, kiểm tra trực quan các khung hình trọng yếu (*keyframe-first QA*) rồi mới render toàn bộ khung hình 30fps và kiểm định thông số đầu ra.
+1. **Nghiên cứu xu hướng & Săn chủ đề Viral (`Trend Researcher`):** Đọc bài học từ `analytics/channel_knowledge.json`, quét nhu cầu thực tế theo thời điểm hiện tại và xuất **5 chủ đề giàu tiềm năng viral nhất** kèm động lực chia sẻ/lưu lại và khung thời lượng linh hoạt.
+2. **Owner lựa chọn chủ đề (Topic Selection):** Owner xem nhanh 5 đề xuất và chọn **1 chủ đề ưng ý nhất** trước khi bàn giao sang bước viết kịch bản.
+3. **Lên phương án Multi-Hook & Retention Timeline (`Planner`):** Chọn **thời lượng ngắn nhất đủ truyền tải trọn giá trị** (bỏ giới hạn cứng 65–75s), tạo và chấm điểm **tối thiểu 5 hook** (thiết kế cả hình ảnh + âm thanh 0–5s), lập **Retention Timeline** bắt buộc và xuất giả thuyết viral (`viral_hypothesis.json`).
+4. **Kiểm duyệt Bản thiết kế — Gate A (`Reviewer`):** Đánh giá tính chính xác, sức hút hook 0–3s, mật độ giữ chân người xem (`1.5–3s` đổi điểm tập trung, `3–5s` thêm thông tin mới) và động lực chia sẻ trước khi dựng hình.
+5. **Sản xuất tự động & Strict QA (`Producer`):** Cô lập dữ liệu từng tập tại `build/<episode_id>/`, xác thực SHA-256 audio cache, kiểm tra font tiếng Việt thật + Safe Zone DOM (`--strict-qa`), render 30fps song song và đo thực tế `loudnorm` Integrated LUFS / True Peak.
+6. **Duyệt Video thành phẩm — Gate B & Vòng phản hồi TikTok Analytics:** `Reviewer` kiểm tra trực tiếp video/keyframe 0–3s & `qa_report.json` trước khi bàn giao; sau khi đăng (`24h`/`72h`/`7d`), chạy `analytics_feedback.py` để so sánh với **trung vị riêng của kênh** và cập nhật `channel_knowledge.json` cho tập sau.
 
 ---
 
@@ -51,14 +52,14 @@ flowchart LR
 | Hạng mục | Tiêu chuẩn áp dụng |
 |---|---|
 | **Độ phân giải & FPS** | `1080×1920` (9:16), `30 fps`, H.264 MP4 |
-| **Thời lượng mục tiêu** | `60–75 giây` (tối ưu completion rate & watch time) |
-| **Tính thời sự & Xu hướng** | Chủ đề được `Trend Researcher` sàng lọc theo sức nóng thực tế tại thời điểm sản xuất |
+| **Thời lượng linh hoạt** | Ngắn nhất đủ truyền tải trọn giá trị (`15–25s` sự thật bất ngờ, `20–40s` hiện tượng đời thường, `30–50s` nguyên lý thiết bị, `45–75s` khoa học sâu, `60–90s` chuyện nhiều tình tiết) |
+| **Multi-Hook & 0–3s** | Tạo và chấm điểm `≥ 5 hook` theo bảng trọng số + thiết kế hình ảnh & âm thanh 0–5s |
 | **Nhân vật & Lip-Sync** | Brand Mascot Rig V3 Whole-Arm Cutout Puppet (3 skin, 8 biểu cảm, 8 tư thế, 2 hành động, 47 WebP sprites) + AI-painted Hybrid Lip-Sync 30fps |
-| **Hook mở đầu** | Tương phản thị giác + xung đột câu chuyện trong `0–3 giây` đầu |
-| **Nhịp chuyển cảnh** | Biến đổi hình ảnh / camera / callout mỗi `6–10 giây` |
-| **Phụ đề** | Karaoke highlight theo từ, nằm gọn trong Safe Zone, giữ nguyên cụm từ tự nhiên |
-| **Âm thanh** | Chuẩn loudness `-14 LUFS`, giọng đọc rõ ràng nổi trên nền BGM |
-| **Kiểm định (QA)** | Duyệt keyframe & contact sheet rig trước khi render full + xác minh kỹ thuật (`ffprobe`, `volumedetect`) |
+| **Retention Timeline** | Bắt buộc gán mục tiêu giữ chân theo từng đoạn (`0.5–1.5s` vi chuyển động, `1.5–3s` đổi điểm tập trung, `3–5s` thông tin mới) |
+| **Phụ đề & Font** | Karaoke highlight theo từ, font tiếng Việt offline (`./*.ttf`), kiểm tra DOM Safe Zone tự động (`--strict-qa`) |
+| **Âm thanh** | Chuẩn loudness `-14 LUFS`, kiểm chứng thực tế bằng FFmpeg `loudnorm` JSON + đồng bộ A/V `<= 0.25s` |
+| **Kiểm định 2 cổng (QA)** | Gate A (duyệt kịch bản) + `--strict-qa` (Blocker/Warning) + Gate B (Reviewer duyệt video thành phẩm) |
+| **Học từ TikTok Analytics** | Vòng phản hồi `analytics_feedback.py` (`24h/72h/7d`) so với trung vị kênh → cập nhật `channel_knowledge.json` |
 
 ---
 

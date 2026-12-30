@@ -1,0 +1,14 @@
+{
+  "schema_version": "2.0",
+  "channel_positioning": "Giải mã những thứ bạn sử dụng mỗi ngày bằng 2D animation trực quan",
+  "updated_at": null,
+  "video_history": [],
+  "channel_medians": {
+    "overall": {},
+    "by_cohort": {}
+  },
+  "top_performing_hooks": [],
+  "top_performing_formats": [],
+  "avoid_patterns": [],
+  "recent_lessons": []
+}

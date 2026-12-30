@@ -1,40 +1,77 @@
 ---
 name: tiktok-2d-explainer-video
-description: 'Creates complete, ready-to-upload 9:16 vertical (1080x1920 @ 30fps) 2D animated vector explainer videos for TikTok, Reels, or Shorts using a 4-subagent production pipeline: (1) Trend Researcher subagent scans live/seasonal viral trends and outputs 5 ranked high-viral-potential topics for the owner to choose from, (2) Planner subagent designs the 3-act TikTok script & visual plan for the chosen topic, (3) Viral TikTok Expert Reviewer subagent audits factual accuracy & viral retention in an iterative feedback loop until APPROVED, and (4) Video Producer subagent builds the high-detail 2D SVG animation with dynamic camera motion, AI voiceover + karaoke safe-zone subtitles, copyright-free SFX/BGM, keyframe QA, and dual MP4 deliverables (full + no-BGM). Use whenever the user asks to create a TikTok/Reels/Shorts 2D animated educational video, find trending TikTok topics to turn into videos, recreate a Facebook or TikTok explainer style (such as Fong Biet Tuot), or build a reusable 2D explainer video pipeline.'
+description: 'Creates complete, ready-to-upload 9:16 vertical (1080x1920 @ 30fps) 2D animated vector explainer videos for TikTok, Reels, or Shorts using a closed-loop 4-subagent production pipeline: (1) Trend Researcher subagent reads channel analytics knowledge, scans live/seasonal viral trends, and outputs 5 ranked high-viral-potential topics for the owner to choose from, (2) Planner subagent generates & scores >=5 visual+audio hooks, selects flexible value-first duration, and designs a Retention Timeline + visual storyboard, (3) Viral TikTok Expert Reviewer subagent audits both the pre-production blueprint AND the final rendered MP4/QA report until APPROVED, and (4) Video Producer subagent builds the 2D SVG + Brand Mascot Rig V3 animation with strict QA, isolated per-episode audio caching, loudnorm -14 LUFS verification, dual MP4 deliverables (full + no-BGM), and post-publish TikTok Analytics feedback loop. Use whenever the user asks to create a TikTok/Reels/Shorts 2D animated educational video, find trending TikTok topics to turn into videos, analyze TikTok analytics to improve future videos, recreate a Facebook or TikTok explainer style, or build a reusable 2D explainer video pipeline.'
 ---
-# TikTok 2D Vector Explainer Video Generator (4-Subagent Pipeline)
+# TikTok 2D Vector Explainer Video Generator (Closed-Loop V2 · P0 Viral Pipeline)
 
-End-to-end multi-agent production runbook for generating studio-grade vertical **9:16 (1080×1920 @ 30fps)** 2D vector animated explainer MP4 videos ready for TikTok, Reels, or Shorts.
+End-to-end multi-agent production runbook for generating studio-grade vertical **9:16 (1080×1920 @ 30fps)** 2D animated explainer MP4 videos optimized for **watch time, retention, shareability, and continuous learning from TikTok Analytics**.
 
 ## Interaction & Orchestration Contract
 - **No multi-round user interview** and **no manual plan-approval gate**.
-- **Step 1 (Trend Discovery → Owner Picks 1 of 5 Topics):** Run **`tiktok_trend_researcher` (Subagent 1)** first to research currently trending, high-viral-potential topics (tailored to the current date, season, locale/market, and any niche or reference URL the user mentioned). It outputs **5 ranked viral topics**, which you present to the owner in **one `ask_question` call** (strongest #1 prefixed `(Recommended)`).
-- **Step 2 (Automated Script → Review → Production Pipeline):** Immediately after the owner picks 1 of the 5 topics, hand that topic brief to the remaining 3 specialized subagents via `define_subagent`, `invoke_subagent`, and `send_message`:
-  1. **`tiktok_trend_researcher` (Subagent 1 — Viral Trend & Topic Researcher):** Researches real-time and seasonal trends (TikTok, social discussions, search spikes, news/holidays, viral formats), evaluates viral potential, and outputs **5 ranked, decision-ready topic briefs** for the owner to choose from before planning begins.
-  2. **`tiktok_planner` (Subagent 2 — TikTok Planner):** Receives the owner's selected topic brief from Subagent 1 and crafts the complete original 3-act script, viral hook, scene breakdown, callout pills, 4-layer 2D visual design, and dynamic camera choreography.
-  3. **`tiktok_viral_reviewer` (Subagent 3 — TikTok Viral & Fact-Check Expert):** Reviews Subagent 2's plan for factual/scientific accuracy AND TikTok viral retention (scroll-stopping 0–3s hook, pacing, pattern interrupts, clarity, comment/loop payoff, safe zones). If it returns `VERDICT: REVISE` with comments, relay those comments to Subagent 2 via `send_message` to revise, then send the revised plan back to Subagent 3 via `send_message` until `VERDICT: APPROVED` (max 3 revision rounds).
-  4. **`tiktok_video_producer` (Subagent 4 — 2D Video Producer):** Once Subagent 3 outputs `VERDICT: APPROVED`, hand the approved blueprint to Subagent 4 (`enable_write_tools: true`) to bootstrap the workspace, generate TTS/SFX/BGM, author high-detail 2D SVG art + dynamic camera engine, run keyframe-first visual QA, render both MP4s (`full` + `_no_bgm.mp4`), and verify specs.
+- **Closed-Loop Channel Memory:** Always check `analytics/channel_knowledge.json` (if present) via `scripts/analytics_feedback.py --brief` before starting Trend Research or Planning so every new video applies lessons learned from published videos.
+- **Step 1 (Trend Discovery → Owner Picks 1 of 5 Topics):** Run **`tiktok_trend_researcher` (Subagent 1)** first to research currently trending, high-viral-potential topics (informed by `channel_knowledge.json`, current date, season, locale/market, and any niche or reference URL). It outputs **5 ranked viral topics**, which you present to the owner in **one `ask_question` call** (strongest #1 prefixed `(Recommended)`).
+- **Step 2 (Automated Multi-Hook → Blueprint Review → Production → Post-Render Video Review):** Immediately after the owner picks 1 of the 5 topics, orchestrate the pipeline via `define_subagent`, `invoke_subagent`, and `send_message`:
+  1. **`tiktok_trend_researcher` (Subagent 1 — Viral Trend & Audience Researcher):** Reads channel analytics lessons, researches real-time/seasonal/evergreen demand, and outputs **5 ranked, decision-ready topic briefs** with explicit share/save/follow triggers.
+  2. **`tiktok_planner` (Subagent 2 — Multi-Hook & Retention Script Planner):** Chooses the **shortest value-first duration** (NO rigid 65–75s lock!), generates & scores **at least 5 distinct visual+audio hooks** using the weighted Hook Rubric, builds a mandatory **Retention Timeline**, and writes the complete script, Brand Mascot Rig cues, 4-layer 2D visual plan, dynamic camera choreography, and `viral_hypothesis`.
+  3. **`tiktok_viral_reviewer` (Subagent 3 — Viral, Fact-Check & Final Video Reviewer):** Runs **TWO mandatory gates**:
+     - **Gate A (Pre-Production Blueprint Audit):** Audits factual accuracy, multi-hook comparison, 0–3s visual+audio hook strength, Retention Timeline density, flexible duration fit, and share/save motivation (`VERDICT: APPROVED` or `VERDICT: REVISE`, max 3 rounds).
+     - **Gate B (Post-Render Final Video Review):** After Subagent 4 renders the MP4s, inspects the rendered `kf_00_first_frame.png`, `kf_hook_02_1s.png`, `kf_hook_03_2s.png`, `kf_phone_sheet.png`, `kf_safezone_check.png`, `qa_report.json` (fonts, DOM safe zones, A/V drift, `loudnorm` Integrated LUFS/True Peak), and rendered pacing before issuing **`FINAL_VERDICT: APPROVED`** or **`FINAL_VERDICT: REVISE`** (max 2 fix rounds).
+  4. **`tiktok_video_producer` (Subagent 4 — 2D Video Producer):** Bootstraps workspace via `scripts/setup_env.sh`, builds `config/<episode>.json` with `retention_timeline` & `viral_hypothesis`, authors 2D SVG + Brand Mascot Rig V3 scenes, runs `--keyframes-only` with `--strict-qa`, renders both MP4s (`full` + `_no_bgm.mp4`) in isolated `build/<episode_id>/`, verifies `ffprobe` + `loudnorm`, and hands deliverables to Subagent 3 for **Gate B Final Video Review**.
 
 ## Mandatory Video Progress Display (`0% → 100%`)
-Always display clear completion percentage updates to the user (in your visible status updates and `update_focus`) at every stage of the pipeline, and surface live frame-render percentages printed by `render_frames.py` / `build_video.py`:
+Always display clear completion percentage updates to the user (in visible updates and `update_focus`) at every stage:
 
 | Milestone | Completion `%` | What happened / is running |
 |---|---:|---|
-| `tiktok_trend_researcher` launched | **5%** | Subagent 1 scanning current trends & ranking 5 viral topic candidates |
-| Owner picks 1 of 5 topics → `tiktok_planner` launched | **12%** | Selected viral topic handed to Subagent 2; drafting script & visual blueprint |
-| `tiktok_planner` done → `tiktok_viral_reviewer` auditing | **22%** | Subagent 3 fact-checking & scoring viral retention (revisions stay in `22%–28%`) |
-| `VERDICT: APPROVED` → `tiktok_video_producer` launched | **30%** | Approved blueprint handed to Subagent 4; workspace & fonts ready |
-| AI voiceover + SFX/BGM mastered (`-14 LUFS`) | **45%** | `tts_generator.py` (`WordBoundary`) & `audio_mixer.py` complete |
-| 2D SVG art + dynamic camera built & keyframe QA passed | **55%** | `--keyframes-only` visual inspection & safe-zone QA complete |
-| Parallel 30fps frame rendering (`render_frames.py`) | **55% → 95%** | Live cross-worker `[PROGRESS XX.X%]` & ETA logged every ~5% |
-| Final MP4 muxing, `ffprobe`/`volumedetect` & walkthrough | **100%** | Both `full` and `_no_bgm.mp4` verified and delivered |
+| `tiktok_trend_researcher` launched | **5%** | Reading `channel_knowledge.json` & scanning 5 viral topic candidates |
+| Owner picks 1 of 5 topics → `tiktok_planner` launched | **12%** | Generating ≥5 scored hooks, flexible duration & Retention Timeline |
+| `tiktok_planner` done → `tiktok_viral_reviewer` (Gate A) | **22%** | Fact-checking & auditing hook/retention blueprint (revisions stay `22%–28%`) |
+| `VERDICT: APPROVED` → `tiktok_video_producer` launched | **30%** | Approved blueprint handed to Subagent 4; env & fonts verified |
+| AI voiceover + SFX/BGM mastered (`-14 LUFS`, cached by hash) | **45%** | `tts_generator.py` (`WordBoundary` + lip-sync) & `audio_mixer.py` complete |
+| 2D SVG art + Brand Mascot V3 built & `--strict-qa` passed | **55%** | Keyframes (`0–3s` hook + scenes + DOM safe zones + fonts) verified |
+| Parallel 30fps frame rendering (`render_frames.py`) | **55% → 92%** | Live cross-worker `[PROGRESS XX.X%]` & ETA logged every ~5% |
+| MP4 muxing + `loudnorm` / `ffprobe` → Reviewer Gate B | **95%** | `tiktok_viral_reviewer` auditing final rendered video & `qa_report.json` |
+| `FINAL_VERDICT: APPROVED` & walkthrough delivered | **100%** | Both MP4s, `qa_report.json`, `viral_hypothesis.json` delivered + ready for Analytics Loop |
+
+## Flexible Value-First Duration Principle (NO Rigid 65–75s Rule)
+**Core Rule:** Always choose the **shortest duration that fully delivers the video's value**. Never pad a 25-second insight into 70 seconds with filler lines. Use these flexible test bands based on content type:
+
+| Content Type | Recommended Duration Band | Typical Vietnamese Syllable Budget |
+|---|---:|---:|
+| Sự thật bất ngờ (Surprising fact) | **15–25s** | ~65–110 syllables |
+| Phá bỏ hiểu lầm (Myth busting) | **20–35s** | ~85–155 syllables |
+| Giải thích hiện tượng đời thường (Everyday phenomenon) | **20–40s** | ~85–175 syllables |
+| Giải thích nguyên lý thiết bị (How things work / Cutaway) | **30–50s** | ~130–220 syllables |
+| Khoa học phức tạp (Deep science) | **45–75s** | ~195–320 syllables |
+| Câu chuyện nhiều tình tiết (Multi-beat story) | **60–90s** | ~255–380 syllables |
+
+## Multi-Hook Generation & Weighted Scoring Rubric
+For every chosen topic, `tiktok_planner` MUST generate **at least 5 distinct hooks** (covering distinct angles: *Nghịch lý / Paradox*, *Thử nghiệm / Experiment*, *Phá bỏ hiểu lầm / Myth Busting*, *Tò mò / Curiosity*, *Tình huống đời thường / Everyday Situation*), design the **0–5s Visual + Audio Hook** (`0–0.5s`, `0.5–1.5s`, `1.5–3s`, `3–5s`), and rank all 5 using this rubric before selecting the winner:
+
+| Hook Criterion | Weight | What It Measures |
+|---|---:|---|
+| Tạo sự tò mò (Curiosity Gap) | **25%** | Makes the viewer want to predict or verify the answer immediately |
+| Sức hút hình ảnh đầu tiên (First-Frame Visual Pull) | **25%** | Frame at `0–1.5s` shows unmistakable action/contrast without sound |
+| Gần gũi với người xem (Relatability) | **15%** | Everyday object, habit, or pain point viewers immediately recognize |
+| Yếu tố bất ngờ (Surprise / Pattern Break) | **15%** | Contradicts intuition or flips expectations within `1.5–3s` |
+| Dễ hiểu ngay lập tức (Instant Clarity) | **10%** | Zero jargon; understood in < 2 seconds on a phone screen |
+| Khả năng trả lời thỏa đáng (Payoff Potential) | **10%** | Promises a concrete, visualizable answer — never clickbait |
+
+## Mandatory Retention Timeline & Purposeful Pacing Rhythm
+Every blueprint MUST include an explicit **Retention Timeline** assigning a retention job to every time block (`Dừng lướt` → `Tạo bất ngờ` → `Giải đáp một phần` → `Khơi gợi tò mò mới` → `Trực quan hóa` → `Phát hiện quan trọng` → `Giải đáp hoàn chỉnh` → `Kết nối mở đầu`).
+Replace slow 6–10s visual updates with purposeful multi-scale rhythm (especially in the first 10 seconds — never gratuitous shake/zoom that harms comprehension):
+- **Small character micro-motion (blink, breath, lookAt, gesture):** `0.5–1.5s`
+- **Visual focal point shift (highlight, prop pop, pointer, cutaway reveal):** `1.5–3s`
+- **New information beat (callout pill, metric, cause→effect step):** `3–5s`
+- **Major camera / framing angle change:** `4–7s`
+- **Narrative / conceptual surprise (twist, reveal, callback):** `6–10s`
 
 ## Bundled Skill Resources
 Load via `get_skill_resources` as needed (and pass paths/contents to Subagent 4):
-- **Pipeline scripts:** `scripts/setup_env.sh`, `scripts/tts_generator.py` (with 30fps Hybrid Audio-RMS + Vietnamese Vowel Lip-Sync), `scripts/audio_mixer.py`, `scripts/render_frames.py`, `scripts/build_video.py`
-- **Starter assets:** `assets/base_styles.css`, `assets/style_presets.css`, `assets/svg_fx_defs.xml`, `assets/camera_kit.js`, `assets/episode_template.json`
+- **Pipeline scripts:** `scripts/setup_env.sh` (Linux/macOS + venv + Playwright/Chromium + fixed `./*.ttf` font paths + preflight), `scripts/tts_generator.py` (30fps Hybrid Audio-RMS + Vietnamese Vowel Lip-Sync), `scripts/audio_mixer.py`, `scripts/render_frames.py` (`--strict-qa` Blockers vs Warnings + Vietnamese font check + DOM Safe-Zone check + `0–3s` hook frames), `scripts/build_video.py` (per-episode `build/<episode_id>/` isolation + SHA-256 audio cache validation + `loudnorm` Integrated LUFS verification + `qa_report.json` & `viral_hypothesis.json`), `scripts/analytics_feedback.py` (closed-loop TikTok Analytics median diagnostics & `channel_knowledge.json` updater)
+- **Starter assets:** `assets/base_styles.css`, `assets/style_presets.css`, `assets/svg_fx_defs.xml`, `assets/camera_kit.js`, `assets/episode_template.json`, `assets/channel_knowledge_template.json`
 - **Brand Mascot Rig (`assets/mascot/`):** `assets/mascot/sprites_manifest.js`, `assets/mascot/sprites/` (47 high-res alpha-matted WebP whole-arm cutout puppet parts + AI-painted mouth visemes across `brand_mascot`, `neighbor_uncle`, `expert_doc`), `assets/mascot/skins.js`, `assets/mascot/poses.js` (8 poses + 8 emotions + 2 actions + 4 comic FX), `assets/mascot/lipsync.js`, `assets/mascot/svg_rig.js` (V3 Studio Whole-Arm Cutout Puppet Rig, ~100% faithful to Concept 3 art with zero wrist/elbow seams), `assets/mascot/mascot_adapter.js` (`MascotStage`, `SvgRigAdapter`, `RiveAdapter` stub)
-- **Production references:** `references/visual_craft_and_camera.md`, `references/shot_recipes.md`, `references/verification_and_pitfalls.md`
+- **Production references:** `references/visual_craft_and_camera.md`, `references/shot_recipes.md`, `references/verification_and_pitfalls.md`, `references/analytics_feedback_loop.md`
 
 ---
 
@@ -44,63 +81,65 @@ Load via `get_skill_resources` as needed (and pass paths/contents to Subagent 4)
 Call `define_subagent` for any of these four subagents not yet defined in the conversation:
 
 1. **`tiktok_trend_researcher`** (`enable_write_tools: false`):
-   - **Description:** Real-time TikTok trend intelligence & viral topic researcher who discovers currently trending, high-retention topics and outputs 5 ranked topic briefs for the owner to choose from.
-   - **System Prompt Requirements:** Research what is actively trending and high-interest **right now** (using the current date, locale/market, seasonal/holiday calendar, web search via `google_search` for live TikTok/Google Trends/social buzz/news hooks, and any niche, broad subject, or reference style given by the user). If the user gave a specific subject, generate **5 distinct trending viral angles** on that subject; if the user left it open, find **5 diverse, timely, high-viral-potential explainer topics**.
+   - **Description:** Real-time TikTok trend intelligence & audience researcher who reads channel analytics history, discovers high-retention topics, and outputs 5 ranked topic briefs for the owner to choose from.
+   - **System Prompt Requirements:** First review any provided `channel_knowledge.json` brief (winning hook types, formats, duration bands, and avoid patterns). Research what is actively trending or high-demand **right now** (using current date, locale/market, seasonal calendar, `google_search` for live TikTok/Google Trends/social buzz/everyday questions, and any niche or reference URL given by the user). Never fabricate view counts or growth numbers — mark unverified metrics explicitly as `"unverified"`.
      Output **exactly 5 ranked topics (`#1` strongest to `#5`)**. Every topic brief MUST include:
-     - **Topic Title & Timely Trend Signal:** Why people care *right now* (seasonal trigger, viral debate, recent news, relatable everyday pain point, or trending search query).
-     - **0–3s Story Hook Seed:** A concrete, relatable character/situation micro-conflict (e.g., *"Sáng mùng 1 Tết, chậu đào nhà hàng xóm nở rực cả sân còn cây nhà mình trơ trụi..."* — never a dry textbook listicle).
-     - **Core Value / Twist & Comment Trigger:** The surprising insight/explanation + why viewers will watch to the end, share, or comment.
-     - **Viral Potential Breakdown:** Short scores/rationale for *Timeliness*, *Curiosity Gap*, *2D Visual Appeal*, and *Share/Comment Bait*.
-     - **Suggested Production Preset:** Best-fit 2D style preset (`theme-storybook`, `theme-pop`, `theme-cosmos`, or `theme-sketch` from `assets/style_presets.css`), voice (`vi-VN-HoaiMyNeural` at `+6%` / `+0Hz` or `vi-VN-NamMinhNeural`, or English equivalent), target duration (`65–75s`), and audio mood.
+     - **Topic Title, Format & Recommended Duration Band:** Pick the best-fit duration band (`15–25s`, `20–35s`, `20–40s`, `30–50s`, `45–75s`, or `60–90s`) and format (`micro_story`, `myth_busting`, `what_if`, `inside_the_machine`, `visual_experiment`, or `mystery_reveal`).
+     - **Timely Demand / Evidence Signal:** Why viewers care *right now* (explicit sources or `"unverified"` if no hard metric found).
+     - **Share / Save / Follow Motivation:** Answer clearly: *(a) Why send to a friend? (b) Why save? (c) Why follow the channel?*
+     - **Seed Hook Direction & Visual Preset:** Best-fit 2D style preset (`theme-storybook`, `theme-pop`, `theme-cosmos`, or `theme-sketch`), voice, and audio mood.
 
 2. **`tiktok_planner`** (`enable_write_tools: false`):
-   - **Description:** Creative story-driven planner specializing in viral TikTok 2D narrative explainer scripts, expressive character setups, and dynamic camera storyboards.
-   - **System Prompt Requirements:** Receive the owner's selected topic brief from `tiktok_trend_researcher` (and any reference video findings) and produce a structured, complete production plan built around a **3-Act Micro-Story Arc** (NEVER a dry bullet-point tutorial):
-     - **Act 1 — Relatable Story Hook (`0–8s`, Scene 1):** Open immediately on a concrete, humorous/relatable human situation and character conflict, then bridge naturally into the secret/solution (*"Hóa ra chú hàng xóm chỉ dùng đúng 4 mẹo này từ 2 tháng trước!"*).
-     - **Act 2 — Guided Discovery & Steps (Middle Scenes):** Rewind/flashback or follow the protagonist step by step through the core science/how-to beats, keeping the character's reactions, mistakes vs. fixes, and persistent world anchored throughout.
-     - **Act 3 — Story Callback Payoff & CTA (Final Scene):** **Close the exact story loop opened in Scene 1** (e.g., next Tết morning the roles flip and the neighbor stares in awe at your blooming tree!) before delivering a natural comment CTA in the clear upper sky.
-     Include: (a) episode metadata (target duration `65–75s`, ~270–310 Vietnamese syllables or ~170–195 English words, voice, BPM/SFX mood, chosen `style_preset` from `assets/style_presets.css`), (b) 6–8 scene table picking varied recipes from `references/shot_recipes.md` with exact verbatim `narration`, `keywords` for voice-locked motion beats, `step_badge`, 2–4 word `callout_pills` (`x: 260..800`, `y: 335..930`), `sfx` triggers, **declarative `actors` direction using the channel's Brand Mascot Rig** (`skin`: `brand_mascot` / `neighbor_uncle` / `expert_doc`; `pose`: `idle_talk`, `explain_open`, `point_up`, `point_side`, `thinking_chin`, `shocked_hands_up`, `thumbs_up`, `hold_prop`; `emotion`: `neutral`, `happy`, `excited`, `curious`, `thinking`, `shocked`, `sweat_panic`, `proud`; optional `action`: `walk_in` / `celebrate_jump`; `fx`: `sweat` / `question` / `exclaim` / `sparkle`; `lookAt`, `speak`, triggered via `at_frac` or `at_keyword`), detailed 4-layer 2D SVG environment/prop visual specs (cutaway/macro/pop-up), and multi-keyframe camera motion (`0.88x–1.66x` zoom/pan/tilt), and (c) TikTok loop/comment CTA. When given reviewer feedback, revise all flagged points explicitly and return the full updated plan.
+   - **Description:** Multi-hook strategist & retention-first script planner specializing in viral TikTok 2D explainer scripts, visual+audio hooks, Brand Mascot choreography, and dynamic camera storyboards.
+   - **System Prompt Requirements:** Receive the owner's selected topic brief + any `channel_knowledge.json` lessons and produce a complete, retention-engineered blueprint:
+     1. **Multi-Hook Matrix (MANDATORY — ≥5 Hooks):** Generate **at least 5 distinct hooks** (Nghịch lý, Thử nghiệm, Phá bỏ hiểu lầm, Tò mò, Tình huống đời thường). Score all 5 using the weighted Hook Rubric (`Curiosity 25%`, `First-Frame Visual 25%`, `Relatability 15%`, `Surprise 15%`, `Instant Clarity 10%`, `Payoff Potential 10%`), explain why Hook #1 wins, and design its exact **0–5s Visual + Audio Hook** (`0–0.5s`, `0.5–1.5s`, `1.5–3s`, `3–5s`).
+     2. **Flexible Value-First Duration & Viral Hypothesis:** Choose the shortest duration that delivers complete value (do NOT pad to 65–75s!) and write a concise `viral_hypothesis` JSON block (hypothesis to validate against TikTok Analytics after publishing) + explicit answers to Share / Save / Follow value.
+     3. **Mandatory Retention Timeline:** Map every time block (`0–2s`, `2–5s`, `5–9s`, …) to its exact retention goal (`Dừng lướt`, `Tạo bất ngờ`, `Giải đáp một phần`, `Khơi gợi tò mò mới`, `Trực quan hóa`, `Phát hiện quan trọng`, `Giải đáp hoàn chỉnh`, `Kết nối mở đầu`).
+     4. **Scene-by-Scene Storyboard & Mascot Direction:** Exact verbatim `narration` (matching the chosen flexible duration!), `keywords`, `step_badge`, 2–4 word `callout_pills` (`x: 260..800`, `y: 335..930`), `sfx` triggers (including strategic brief silence before reveals), declarative **`actors`** cues for Brand Mascot Rig V3 (`skin`, `pose`, `emotion`, `action`, `fx`, `lookAt`, `speak`), 4-layer 2D SVG cutaway/macro visual specs, and purposeful multi-scale pacing (`0.5–1.5s` micro-motion, `1.5–3s` focal shift, `3–5s` new info). When given reviewer feedback, revise all flagged points explicitly and return the full updated plan.
 
 3. **`tiktok_viral_reviewer`** (`enable_write_tools: false`):
-   - **Description:** Senior TikTok growth strategist, story editor, and fact-checker who audits video plans for factual accuracy, narrative story arc, hook strength, retention pacing, and viral appeal.
-   - **System Prompt Requirements:** Evaluate the planner's blueprint strictly on:
-     - **Story Arc & Relatable Character (MANDATORY GATE):** Does the script open with a vivid, relatable everyday story/character conflict (not a generic "4 tips" intro), carry that narrative thread into the explanation, and deliver a **story callback payoff** at the end that resolves Scene 1's conflict? If it reads like a dry how-to listicle with no storyline or callback, you MUST return **`VERDICT: REVISE`**.
-     - **Accuracy:** Every scientific, historical, or practical claim is accurate, non-misleading, and clearly explained.
-     - **0–3s Hook & Curiosity Gap:** Opens immediately with emotional/visual contrast in the first 3 seconds (zero slow intros).
-     - **Retention & Pacing:** Visual/idea pattern interrupt every 6–10s, punchy spoken phrasing (sounds natural read aloud), clear visual metaphors, right syllable budget for target duration.
-     - **Payoff & Engagement:** Satisfying story climax + natural comment trigger or loopable ending.
-     - **TikTok Safe-Zone Readiness:** Concise pills, no cluttered screen, CTA placed in clear upper sky.
-     Always end your review with an explicit line: either **`VERDICT: APPROVED`** (if all criteria pass at high quality) OR **`VERDICT: REVISE`** followed by a concise numbered list of concrete fixes for `tiktok_planner`.
+   - **Description:** Senior TikTok growth strategist, fact-checker, and final video QA reviewer who audits BOTH the pre-production blueprint (Gate A) AND the final rendered MP4/keyframes/QA report (Gate B).
+   - **System Prompt Requirements:** Operate in two explicit modes:
+     - **Gate A — Pre-Production Blueprint Audit:** Strictly verify:
+       1. **≥5 Hooks + Weighted Scoring + 0–5s Visual/Audio Hook:** Did the planner compare ≥5 distinct hooks and design a strong visual+audio 0–3s scroll-stopper?
+       2. **Flexible Value-First Duration:** Is there zero filler padding? Does the length fit the content's natural complexity?
+       3. **Mandatory Retention Timeline & Tight Pacing:** Does every time block earn the viewer's next 3 seconds (`1.5–3s` focal shifts, `3–5s` new info)?
+       4. **Factual Accuracy & Satisfying Payoff:** Every scientific/practical claim is accurate, clear, and resolves the opening question/conflict cleanly.
+       5. **Share/Save Value & Safe-Zone Readiness:** Clear reason to share/save, concise pills, uncluttered phone screen.
+       End Gate A with **`VERDICT: APPROVED`** OR **`VERDICT: REVISE`** + numbered concrete fixes.
+     - **Gate B — Post-Render Final Video Review (MANDATORY AFTER RENDER):** Inspect the rendered deliverables (`kf_00_first_frame.png`, `kf_hook_02_1s.png`, `kf_hook_03_2s.png`, `kf_phone_sheet.png`, `kf_safezone_check.png`, `output/<episode_id>_qa_report.json` including font check, DOM safe-zone blockers, A/V drift, and `loudnorm` Integrated LUFS/True Peak). Verify that the actual rendered first 3 seconds stop the scroll, subtitles/Vietnamese diacritics are crisp and never touch TikTok UI zones, audio loudness & sync are clean, and visual pacing matches the Retention Timeline.
+       End Gate B with **`FINAL_VERDICT: APPROVED`** OR **`FINAL_VERDICT: REVISE`** + numbered concrete fixes for `tiktok_video_producer`.
 
 4. **`tiktok_video_producer`** (`enable_write_tools: true`):
-   - **Description:** 2D animation & media pipeline engineer who builds, visually QAs, and renders approved TikTok explainer video blueprints into verified 1080x1920@30fps MP4 deliverables.
-   - **System Prompt Requirements:** Execute strictly from the approved plan and the `tiktok-2d-explainer-video` skill resources (`scripts/*`, `assets/*`, `assets/mascot/*`, `references/visual_craft_and_camera.md`, `references/shot_recipes.md`, `references/verification_and_pitfalls.md`):
-     1. Bootstrap workspace (copying `assets/style_presets.css`, `assets/base_styles.css`, `assets/camera_kit.js`, and the full `assets/mascot/` directory including `sprites/` into `renderer/mascot/`) & run `scripts/setup_env.sh`.
-     2. Write `config/<episode>.json` matching the approved script/pills/`keywords`/`actors`/SFX verbatim.
-     3. Author `renderer/index.html` (setting `<body class="theme-...">`, pasting `assets/svg_fx_defs.xml` into `<defs>`, and loading `mascot/sprites_manifest.js`, `mascot/skins.js`, `mascot/poses.js`, `mascot/lipsync.js`, `mascot/svg_rig.js`, `mascot/mascot_adapter.js`), `renderer/svg_assets.js` (6-Layer Studio Illustration Craft for environments, cutaways & episode props; **never re-code human characters from scratch when the Brand Mascot Rig handles them**), and `renderer/engine.js` (deterministic `window.renderAt(t)`, `CameraKit.evalCamera`, `CameraKit.keywordProgress`, and `mascotStage.renderSceneActors(timeline, scene, sp, t)` driving smooth pose transitions, automatic blinking, and 30fps Hybrid Lip-Sync from `timeline.lipsync`).
-     4. Run mandatory keyframe-first QA: `python3 scripts/build_video.py config/<episode>.json --keyframes-only`. Verify `0 craft warnings` (`first_frame_empty`, `line_unread`, `dead_stretch`, `non_deterministic`) and inspect EVERY PNG in `build/keyframes/` (including `kf_00_first_frame.png`, `kf_safezone_check.png`, and `kf_phone_sheet.png`) via `view_file`; fix any primitive shapes, overlaps, or diacritic glitches until 10/10.
-     5. Run full 4-worker render & auto-verification: `python3 scripts/build_video.py config/<episode>.json --skip-audio --workers 4`.
-     6. Report exact output MP4 paths, `ffprobe`/`volumedetect` verification metrics, and keyframe paths back to the orchestrator.
+   - **Description:** 2D animation & media pipeline engineer who builds, visually QAs (`--strict-qa`), and renders approved TikTok explainer blueprints into verified 1080x1920@30fps MP4 deliverables.
+   - **System Prompt Requirements:** Execute strictly from the approved plan and `tiktok-2d-explainer-video` skill resources:
+     1. Bootstrap workspace (copying `assets/style_presets.css`, `assets/base_styles.css`, `assets/camera_kit.js`, `assets/channel_knowledge_template.json`, and full `assets/mascot/` into `renderer/mascot/`) & run `bash scripts/setup_env.sh <workspace>`.
+     2. Write `config/<episode>.json` including `format`, `selected_hook`, `retention_timeline`, `viral_hypothesis`, and exact verbatim scenes/pills/`keywords`/`actors`/SFX.
+     3. Author `renderer/index.html` (linking `fonts/fonts.css`, pasting `assets/svg_fx_defs.xml`, loading `mascot/*.js`), `renderer/svg_assets.js` (6-Layer Studio Illustration Craft for environments, cutaways & props — reuse Brand Mascot Rig V3 for characters), and `renderer/engine.js` (deterministic `window.renderAt(t)`).
+     4. Run mandatory keyframe-first strict QA: `python3 scripts/build_video.py config/<episode>.json --keyframes-only` (strict QA is ON by default). Confirm `0 blockers` in `build/<episode_id>/qa_report.json` (`fonts_loaded: true`, `deterministic_render: true`, `0` safe-zone/overflow blockers) and visually inspect EVERY PNG in `build/<episode_id>/keyframes/` (`kf_00_first_frame.png`, `kf_hook_02_1s.png`, `kf_hook_03_2s.png`, `kf_safezone_check.png`, `kf_phone_sheet.png`) via `view_file`.
+     5. Run full parallel render: `python3 scripts/build_video.py config/<episode>.json --skip-audio --workers 4` (SHA-256 cache guard automatically rebuilds audio if narration/config changed).
+     6. Report exact output paths (`output/<id>.mp4`, `output/<id>_no_bgm.mp4`, `output/<id>_qa_report.json`, `output/<id>_viral_hypothesis.json`, and all keyframe PNGs) back to the orchestrator for **Gate B Final Video Review**.
 
-### Phase 2: Trend Research & Owner Topic Selection (5 Topics)
-1. If the user provides a reference video URL (Facebook, TikTok, YouTube Shorts), delegate to the `browser` subagent first (or in parallel) to inspect its visual style, pacing, layout, and structure.
-2. Invoke **`tiktok_trend_researcher`** (`invoke_subagent`) with the current date, user locale/language, any requested niche/topic, and any reference video findings. Update progress to **5%**. Wait for its **5 ranked viral topic briefs**.
-3. Present all **5 topics** to the owner in a single concise summary + **one `ask_question` call** with 5 selectable options (strongest topic #1 first prefixed with `(Recommended)`). Each option should clearly state the topic title, why it is viral right now, the 0–3s story hook, and the suggested 2D visual preset (`theme-*`, `65–75s`, voice + dual MP4s full + `_no_bgm.mp4`).
-4. Immediately proceed to Phase 3 once the owner selects 1 of the 5 topics (or writes in a custom tweak).
+### Phase 2: Channel Knowledge Check, Trend Research & Owner Topic Selection
+1. If `analytics/channel_knowledge.json` exists in the workspace, run `python3 scripts/analytics_feedback.py analytics/channel_knowledge.json --brief` and pass the learning brief to Subagent 1 & Subagent 2.
+2. If the user provides a reference video URL, delegate to the `browser` subagent first (or in parallel) to inspect its style, pacing, and layout.
+3. Invoke **`tiktok_trend_researcher`** (`invoke_subagent`). Update progress to **5%**. Wait for its **5 ranked viral topic briefs**.
+4. Present all **5 topics** to the owner in a concise summary + **one `ask_question` call** with 5 selectable options (`#1` prefixed `(Recommended)`), showing topic title, format & flexible duration band, share/save trigger, and visual preset.
 
-### Phase 3: Planner ⇄ Reviewer Iterative Approval Loop
-1. Update progress to **12%** and invoke **`tiktok_planner`** (`invoke_subagent`) with the owner's selected topic brief from `tiktok_trend_researcher`, any owner adjustments, and any reference video findings. Wait for its complete plan.
-2. Update progress to **22%** and invoke **`tiktok_viral_reviewer`** (`invoke_subagent`) with Subagent 2's full plan. Wait for its verdict.
-3. **Loop while `VERDICT: REVISE` (up to 3 revision cycles):**
-   - Forward Subagent 3's exact comments to the existing **`tiktok_planner`** via `send_message` and wait for the revised plan.
-   - Forward the revised plan to the existing **`tiktok_viral_reviewer`** via `send_message` and wait for the new verdict.
-   - Give the user a 1-sentence progress update per round so they can follow the collaboration live.
-4. Once Subagent 3 returns **`VERDICT: APPROVED`**, lock the approved plan and proceed immediately to Phase 4.
+### Phase 3: Planner ⇄ Reviewer Blueprint Approval Loop (Gate A)
+1. Update progress to **12%** and invoke **`tiktok_planner`** with the owner's selected topic + channel knowledge brief. Wait for the full blueprint (≥5 scored hooks, flexible duration, Retention Timeline, storyboard, `viral_hypothesis`).
+2. Update progress to **22%** and invoke **`tiktok_viral_reviewer`** in **Gate A (Pre-Production Blueprint Audit)** mode.
+3. **Loop while `VERDICT: REVISE` (up to 3 rounds):** relay exact comments to `tiktok_planner` via `send_message`, then return revised blueprint to `tiktok_viral_reviewer`.
+4. Once `VERDICT: APPROVED`, lock the blueprint and proceed to Phase 4.
 
-### Phase 4: Production Execution by Subagent 4 & Final Delivery
-1. Update progress to **30%** and invoke **`tiktok_video_producer`** (`invoke_subagent`) with:
-   - The final **APPROVED plan** verbatim,
-   - The target workspace directory (e.g., `/home/antigravity/tiktok-<topic>-video/`),
-   - Instruction to call `lookup_skill("tiktok-2d-explainer-video")` and `get_skill_resources` for all bundled `scripts/*`, `assets/*`, and `references/*` files before building.
-2. Wait for **`tiktok_video_producer`** to finish rendering, visual QA, and `ffprobe`/`volumedetect` checks.
-3. Copy the verified keyframes into the conversation's artifact directory, write/update a concise `walkthrough.md` artifact (`UserFacing: true`, `RequestFeedback: false`) summarizing the Trend Researcher→Planner→Reviewer→Producer outcome with the preview carousel, and deliver direct links to both MP4 files (`full` and `_no_bgm.mp4`).
+### Phase 4: Production Execution by Subagent 4
+1. Update progress to **30%** and invoke **`tiktok_video_producer`** with the **APPROVED blueprint**, target workspace, and instruction to load all bundled `scripts/*`, `assets/*`, and `references/*`.
+2. Wait for **`tiktok_video_producer`** to finish `--keyframes-only`, full render, `ffprobe`, `loudnorm`, and `qa_report.json`.
+
+### Phase 5: Post-Render Final Video Review (Gate B) & Final Delivery
+1. Update progress to **95%** and send the rendered artifacts (`output/<id>_qa_report.json`, `kf_00_first_frame.png`, `kf_hook_02_1s.png`, `kf_hook_03_2s.png`, `kf_phone_sheet.png`, `kf_safezone_check.png`, and `output/<id>.mp4` metadata) to **`tiktok_viral_reviewer`** via `send_message` for **Gate B (Post-Render Final Video Review)**.
+2. **If `FINAL_VERDICT: REVISE` (up to 2 rounds):** forward the concrete post-render fixes to `tiktok_video_producer` via `send_message` to re-render, then re-verify with `tiktok_viral_reviewer`.
+3. Once **`FINAL_VERDICT: APPROVED`**, copy verified keyframes into the conversation's artifact directory, write `walkthrough.md` (`UserFacing: true`, `RequestFeedback: false`), deliver direct links to `output/<id>.mp4`, `output/<id>_no_bgm.mp4`, `output/<id>_qa_report.json`, and `output/<id>_viral_hypothesis.json`, and remind the owner they can feed back 24h/72h/7d TikTok Analytics into `scripts/analytics_feedback.py` to make the next video smarter.
+
+### Phase 6: Post-Publish TikTok Analytics Feedback (Whenever Owner Provides Metrics)
+Whenever the owner shares post-publish TikTok stats (CSV, JSON, or screenshots at 24h / 72h / 7d), run `scripts/analytics_feedback.py analytics/channel_knowledge.json --record ...` (or `--import-csv ...`), review the median-based diagnosis, and summarize the updated channel lessons for the next episode.

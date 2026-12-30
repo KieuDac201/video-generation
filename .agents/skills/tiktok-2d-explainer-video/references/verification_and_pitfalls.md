@@ -16,48 +16,47 @@ Never place text, pills, or vital focal elements inside TikTok's UI overlay dang
 
 ## 2. Vietnamese Fonts, Diacritics & Subtitle Rendering
 
-1. **Offline Full-Charset Fonts:** `scripts/setup_env.sh` downloads Google Fonts (`Baloo 2` 700/800 and `Be Vietnam Pro` 600–900) using `User-Agent: Mozilla/5.0` so Google serves full-charset `.ttf` files containing every Vietnamese glyph (`ắ`, `ặ`, `ề`, `ữ`, `ộ`, `ử`). Modern Chrome UAs split fonts into multiple `unicode-range` `.woff2` chunks that break simple single-file downloads.
+1. **Offline Full-Charset Fonts & Fixed Relative Paths:** `scripts/setup_env.sh` downloads Google Fonts (`Baloo 2` 700/800 and `Be Vietnam Pro` 600–900) using `User-Agent: Mozilla/5.0` so Google serves full-charset `.ttf` files containing every Vietnamese glyph (`ắ`, `ặ`, `ề`, `ữ`, `ộ`, `ử`). Because `fonts.css` lives inside `renderer/fonts/`, its `@font-face` rules MUST use `src: url('./<file>.ttf')` (NEVER `url('fonts/...')`).
 2. **Prevent Stroke-Eaten Diacritics:** Always apply `paint-order: stroke fill;` alongside `-webkit-text-stroke: 17px #151413;` on `.sub-word`. Without `paint-order: stroke fill`, thick black strokes expand inward and swallow Vietnamese accent marks.
-3. **Wait for Fonts Before Capture:** Every Playwright page MUST run `page.evaluate("() => document.fonts.ready")` before rendering frame 0.
+3. **Verify Actual Font Loading (Blocker):** Waiting on `document.fonts.ready` alone is not enough. `render_frames.py` actively checks `document.fonts.check('700 36px "Baloo 2"', 'Tiếng Việt ắặềữộử')` and fails `--strict-qa` with `missing_font` if any required font fails to load.
 
 ---
 
-## 3. Pacing, Script Length & TTS Alignment
+## 3. Flexible Value-First Pacing, Script Length & TTS Alignment
 
-- **Target Duration (`60–75s` snappy TikTok explainer):**
-  - Vietnamese narration (~275–305 syllables across 6–8 scenes) with `vi-VN-NamMinhNeural` (young male) or `vi-VN-HoaiMyNeural` (young female) at `rate: "+9%"`, `pitch: "+1Hz"`, `scene_pause_sec: 0.24`, `tail_pad_sec: 0.65` reliably lands at **~68–73 seconds**.
-  - English narration (~165–195 words) with `en-US-AndrewNeural` or `en-US-EmmaNeural` at `rate: "+6%"` lands in the same `60–75s` sweet spot.
+- **Shortest Duration That Delivers Full Value (NO rigid 65–75s target):**
+  - Surprising fact: **15–25s** (~65–110 Vietnamese syllables)
+  - Myth busting: **20–35s** (~85–155 syllables)
+  - Everyday phenomenon: **20–40s** (~85–175 syllables)
+  - How devices work (cutaway): **30–50s** (~130–220 syllables)
+  - Deep science: **45–75s** (~195–320 syllables)
+  - Multi-beat story: **60–90s** (~255–380 syllables)
 - **WordBoundary Alignment:** `scripts/tts_generator.py` requests `boundary="WordBoundary"`, trims leading/trailing silence with FFmpeg `silenceremove`, and rescales timestamps to the trimmed WAV duration (with automatic syllable-weighted fallback if a voice omits word boundaries).
 - **2–4 Word Subtitle Chunks:** Group words respecting punctuation pauses (`, . ; : ! ? —`) and avoid 1-word orphans so viewers read effortlessly without visual flicker.
 
 ---
 
-## 4. Mandatory Keyframe-First Visual QA Workflow
+## 4. Mandatory Keyframe-First Strict QA & Gate B Final Video Review
 
-Rendering 2,000+ high-detail SVG frames takes ~2.5–4 minutes. **NEVER render the full video blindly!** Always run a 2-pass build:
+Rendering thousands of high-detail SVG frames takes several minutes. **NEVER render the full video blindly!** Always run a 2-pass build + Gate B review:
 
-1. **Pass 1 — Audio + Keyframes Only (~15 seconds):**
+1. **Pass 1 — Audio + Keyframes Only with `--strict-qa` (ON by default):**
    ```bash
    python3 scripts/build_video.py config/<episode>.json --keyframes-only
    ```
-   - Verify total duration printed by `tts_generator.py` is inside target range (`60–75s`). Adjust `audio.rate` if needed before rendering frames.
-   - Review all automated craft checks printed by `render_frames.py`:
-     - **`first_frame_empty`** (`kf_00_first_frame.png` at `t = 0.05s` must have a strong visual subject for the TikTok feed thumbnail)
-     - **`line_unread`** (every callout pill should hold at least `0.5s + 0.3s × words`)
-     - **`dead_stretch`** (no scene may stay static across `>= 2.0s` — `SSIM > 0.9985` triggers a warning)
-     - **`non_deterministic`** (`mid_t -> 0.0s -> mid_t` must be byte-identical so parallel render workers never jump at segment seams)
-   - Visually inspect EVERY PNG in `build/keyframes/` (including `kf_safezone_check.png` and the **360px mobile contact sheet** `kf_phone_sheet.png`) using `view_file`.
-   - Check specifically for:
-     - Runtime JS errors / missing exports in `svg_assets.js`
-     - Legibility at real phone width (`360px` in `kf_phone_sheet.png`) and zero overlapping pills, hands, macro lenses, or CTA cards
-     - Background edges showing during wide zooms (`0.88x`) or pans
-     - Crisp Vietnamese diacritics and zero overlap with red dashed TikTok safe-zone margins
-2. **Pass 2 — Full Parallel Render & Automated Spec Verification:**
+   - All intermediate files are isolated per episode in `build/<episode_id>/` (`timeline.json`, `audio_full.m4a`, `audio_no_bgm.m4a`, `manifest.json`, `qa_report.json`, `keyframes/`).
+   - `render_frames.py` classifies checks into **Blockers** (fail build immediately under `--strict-qa`) vs **Warnings** (logged to `qa_report.json`):
+     - **Blockers:** `missing_font` (Vietnamese glyphs not loaded), `non_deterministic` (`mid_t -> 0.0s -> mid_t` byte mismatch), `subtitle_overflow` / `safezone_violation` (automated `getBoundingClientRect()` DOM check across sampled frames), and `runtime_page_error`.
+     - **Warnings:** `first_frame_empty` (`t = 0.05s` too sparse), `line_unread` (pill hold `< 0.5s + 0.3s × words`), `dead_stretch` (`SSIM > 0.9985` across `>= 2.2s`).
+   - Visually inspect EVERY PNG in `build/<episode_id>/keyframes/` — especially `kf_00_first_frame.png`, `kf_hook_02_1s.png`, `kf_hook_03_2s.png` (0–3s visual hook), `kf_safezone_check.png`, and `kf_phone_sheet.png` — using `view_file`.
+2. **Pass 2 — Full Parallel Render & Automated `loudnorm` / A/V Sync Verification:**
    ```bash
    python3 scripts/build_video.py config/<episode>.json --skip-audio --workers 4
    ```
-   - Automatically encodes 1080×1920@30fps H.264 (`crf 17`, `yuv420p`), muxes both `output/<id>.mp4` (Full) and `output/<id>_no_bgm.mp4` (Voice + SFX), and runs `ffprobe` + `volumedetect` assertions.
-   - Expected checks: `1080x1920`, `30/1 fps`, `h264 yuv420p`, `aac 48000 Hz stereo`, `mean_volume` around `-15` to `-18 dB`, `max_volume <= -0.2 dB` (zero clipping).
+   - **SHA-256 Audio Cache Guard:** `--skip-audio` only reuses cached audio if `build/<episode_id>/manifest.json` matches the current SHA-256 hash of narration, voice, rate, pitch, and SFX; otherwise audio is automatically rebuilt.
+   - Verifies `1080x1920`, `30/1 fps`, `h264 yuv420p`, `aac 48000 Hz stereo`, A/V duration drift `<= 0.25s`, and actual **Integrated LUFS / True Peak (dBTP) / LRA** via FFmpeg `loudnorm=I=-14:TP=-1.2:LRA=7:print_format=json`, exporting `output/<id>_qa_report.json` and `output/<id>_viral_hypothesis.json`.
+3. **Pass 3 — Gate B Post-Render Final Video Review:**
+   - Hand `qa_report.json`, 0–3s hook frames, `kf_phone_sheet.png`, `kf_safezone_check.png`, and final MP4 specs to `tiktok_viral_reviewer` for `FINAL_VERDICT: APPROVED` before final delivery.
 
 ---
 

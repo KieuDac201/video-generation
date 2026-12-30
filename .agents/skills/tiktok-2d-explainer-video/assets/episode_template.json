@@ -1,7 +1,29 @@
 {
-  "episode_id": "my_topic_tiktok",
-  "title": "6 Bí Quyết <Chủ Đề> Chuẩn TikTok",
-  "cta_text": "💬 Bạn đang vướng bước nào nhất?<br/>Bình luận bên dưới nhé!",
+  "episode_id": "fridge_cool_room_v1",
+  "title": "Mở Tủ Lạnh Cả Ngày: Phòng Lạnh Hơn Hay Nóng Hơn?",
+  "format": "visual_experiment",
+  "target_duration_band": "30-50s",
+  "cta_text": "👉 Gửi ngay cho đứa bạn từng mở tủ lạnh cho mát phòng!",
+  "selected_hook": {
+    "hook_type": "experiment",
+    "text": "Nếu mở cửa tủ lạnh cả ngày, căn phòng sẽ lạnh hơn hay nóng hơn?",
+    "rubric_score": 92,
+    "visual_0_3s": "0-0.5s: Mascot đổ mồ hôi kéo mạnh cửa tủ; 0.5-1.5s: Luồng khí lạnh tràn ra (whoosh); 1.5-3s: Nhiệt kế phòng bất ngờ vọt đỏ tăng nhiệt!"
+  },
+  "viral_hypothesis": {
+    "audience": "Người thích khám phá khoa học & nguyên lý đồ dùng đời sống",
+    "share_trigger": "Gửi cho bạn bè/người thân từng nghĩ mở tủ lạnh sẽ làm mát phòng",
+    "save_trigger": "Lưu lại nguyên lý bơm nhiệt dễ hiểu của tủ lạnh & điều hòa",
+    "follow_trigger": "Muốn xem thêm chuỗi 'Giải mã những thứ bạn sử dụng mỗi ngày'",
+    "hypothesis": "Câu hỏi nhị phân lạnh hơn hay nóng hơn khiến người xem tự đoán trong 2 giây đầu và ở lại kiểm chứng đáp án"
+  },
+  "retention_timeline": [
+    { "range": "0-2s", "goal": "Dừng lướt", "beat": "Mở cửa tủ lạnh giữa trời nóng 40°C để làm mát phòng" },
+    { "range": "2-5s", "goal": "Tạo bất ngờ", "beat": "Nhiệt kế phòng không giảm mà bất ngờ tăng vọt" },
+    { "range": "5-14s", "goal": "Giải đáp một phần + Trực quan hóa", "beat": "Cắt lớp tủ lạnh: dàn lạnh chỉ di chuyển nhiệt ra dàn nóng phía sau" },
+    { "range": "14-26s", "goal": "Phát hiện quan trọng", "beat": "Máy nén tiêu thụ điện và tỏa thêm nhiệt vào chính căn phòng kín" },
+    { "range": "26-34s", "goal": "Giải đáp hoàn chỉnh + Kết nối mở đầu", "beat": "Tổng nhiệt phòng tăng lên — Mascot vội vàng đóng sầm cửa tủ" }
+  ],
   "video": {
     "width": 1080,
     "height": 1920,
@@ -9,11 +31,11 @@
   },
   "audio": {
     "voice": "vi-VN-HoaiMyNeural",
-    "rate": "+6%",
+    "rate": "+8%",
     "pitch": "+0Hz",
-    "scene_pause_sec": 0.24,
-    "tail_pad_sec": 0.65,
-    "bgm_bpm": 108.0,
+    "scene_pause_sec": 0.20,
+    "tail_pad_sec": 0.55,
+    "bgm_bpm": 112.0,
     "bgm_volume_db": -19.0,
     "sfx_volume_db": -6.0,
     "target_lufs": -14.0
@@ -27,55 +49,45 @@
   "scenes": [
     {
       "id": "hook",
-      "label": "Hook: Kết quả đẹp vs lỗi thường gặp",
+      "label": "Hook 0-5s: Mở tủ lạnh -> nhiệt kế tăng",
       "step_badge": "",
-      "narration": "Câu hook 3-5 giây đặt tương phản giữa kết quả mơ ước và nỗi đau phổ biến của người xem.",
-      "keywords": ["tương phản", "nỗi đau"],
+      "narration": "Nếu mở cửa tủ lạnh cả ngày, phòng bạn sẽ lạnh hơn hay nóng hơn? Đáp án là nóng hơn!",
+      "keywords": ["mở cửa tủ lạnh", "nóng hơn"],
       "qa_sample_fracs": [0.22, 0.78],
       "callout_pills": [
-        { "text": "cùng 1 cách", "x": 310, "y": 430, "start_frac": 0.05, "end_frac": 0.48 }
+        { "text": "Lạnh hay Nóng?", "x": 340, "y": 410, "start_frac": 0.06, "end_frac": 0.52 },
+        { "text": "Nóng hơn!", "x": 700, "y": 450, "start_frac": 0.56, "end_frac": 0.96, "variant": "gold" }
       ],
       "actors": [
         {
           "id": "host",
           "skin": "brand_mascot",
           "driver": "svg",
-          "x": 310,
-          "y": 1340,
-          "scale": 1.05,
+          "x": 320,
+          "y": 1345,
+          "scale": 1.04,
           "flipX": false,
           "cues": [
-            { "at_frac": 0.0, "pose": "shocked_hands_up", "emotion": "shocked", "fx": "exclaim", "lookAt": "right", "speak": true },
-            { "at_keyword": "nỗi đau", "pose": "thinking_chin", "emotion": "sweat_panic", "fx": "sweat", "lookAt": "camera", "speak": true }
-          ]
-        },
-        {
-          "id": "neighbor",
-          "skin": "neighbor_uncle",
-          "driver": "svg",
-          "x": 790,
-          "y": 1340,
-          "scale": 1.0,
-          "flipX": true,
-          "cues": [
-            { "at_frac": 0.0, "pose": "thumbs_up", "emotion": "proud", "fx": "sparkle", "lookAt": "left", "speak": false }
+            { "at_frac": 0.0, "pose": "explain_open", "emotion": "sweat_panic", "fx": "sweat", "lookAt": "right", "speak": true },
+            { "at_keyword": "nóng hơn", "pose": "shocked_hands_up", "emotion": "shocked", "fx": "exclaim", "lookAt": "camera", "speak": true }
           ]
         }
       ],
       "sfx": [
-        { "type": "sparkle", "at_frac": 0.06 },
-        { "type": "whoosh", "at_frac": 0.54 }
+        { "type": "whoosh", "at_frac": 0.12 },
+        { "type": "pop", "at_frac": 0.62 }
       ]
     },
     {
-      "id": "tip_1",
-      "label": "Mẹo 1: Nguyên lý nền tảng",
-      "step_badge": "MẸO 1/N · NGUYÊN LÝ CỐT LÕI",
-      "narration": "Giải thích ngắn gọn, trực quan mẹo đầu tiên kèm hình ảnh cắt lớp hoặc cận cảnh.",
-      "keywords": ["mẹo đầu tiên"],
-      "qa_sample_fracs": [0.35, 0.78],
+      "id": "cutaway_principle",
+      "label": "Cắt lớp: Di chuyển nhiệt + Máy nén tỏa nhiệt",
+      "step_badge": "BÊN TRONG TỦ LẠNH",
+      "narration": "Vì tủ lạnh không tự tạo ra hơi lạnh, nó chỉ bơm nhiệt từ trong tủ ra dàn nóng phía sau, cộng thêm nhiệt tỏa ra từ máy nén chạy điện.",
+      "keywords": ["bơm nhiệt", "máy nén"],
+      "qa_sample_fracs": [0.32, 0.76],
       "callout_pills": [
-        { "text": "nhãn ngắn 2-4 từ", "x": 480, "y": 495, "start_frac": 0.14, "end_frac": 0.60, "variant": "gold" }
+        { "text": "Bơm nhiệt ra sau", "x": 520, "y": 465, "start_frac": 0.14, "end_frac": 0.56, "variant": "gold" },
+        { "text": "+ Nhiệt máy nén", "x": 540, "y": 540, "start_frac": 0.58, "end_frac": 0.96 }
       ],
       "actors": [
         {
@@ -87,25 +99,25 @@
           "scale": 0.96,
           "flipX": false,
           "cues": [
-            { "at_frac": 0.0, "pose": "explain_open", "emotion": "curious", "fx": "question", "lookAt": "right", "speak": true },
-            { "at_keyword": "mẹo đầu tiên", "pose": "point_up", "emotion": "excited", "fx": "sparkle", "lookAt": "camera", "speak": true }
+            { "at_frac": 0.0, "pose": "point_side", "emotion": "curious", "fx": "question", "lookAt": "right", "speak": true },
+            { "at_keyword": "máy nén", "pose": "point_up", "emotion": "excited", "fx": "sparkle", "lookAt": "camera", "speak": true }
           ]
         }
       ],
       "sfx": [
-        { "type": "whoosh", "at_frac": 0.02 },
-        { "type": "pop", "at_frac": 0.15 },
-        { "type": "sparkle", "at_frac": 0.82 }
+        { "type": "whoosh", "at_frac": 0.04 },
+        { "type": "sparkle", "at_frac": 0.64 }
       ]
     },
     {
-      "id": "payoff_cta",
-      "label": "Payoff & CTA nhẹ",
+      "id": "payoff_callback",
+      "label": "Payoff: Tổng nhiệt tăng & đóng cửa tủ",
       "step_badge": "",
-      "narration": "Kết thúc bằng thành quả rõ ràng và một câu hỏi gợi bình luận tự nhiên.",
+      "narration": "Nhiệt hút vào rồi xả ngược ra đúng căn phòng đó, cộng thêm điện năng biến thành nhiệt — đóng ngay cửa tủ lại nhé!",
+      "keywords": ["đóng ngay"],
       "qa_sample_fracs": [0.72],
       "callout_pills": [
-        { "text": "⏩ thành quả", "x": 540, "y": 335, "start_frac": 0.08, "end_frac": 0.98, "variant": "gold" }
+        { "text": "Tổng nhiệt TĂNG ↑", "x": 540, "y": 335, "start_frac": 0.08, "end_frac": 0.96, "variant": "gold" }
       ],
       "actors": [
         {
@@ -114,17 +126,17 @@
           "driver": "svg",
           "x": 540,
           "y": 1355,
-          "scale": 1.08,
+          "scale": 1.06,
           "flipX": false,
           "cues": [
-            { "at_frac": 0.0, "pose": "thumbs_up", "emotion": "happy", "action": "celebrate_jump", "fx": "sparkle", "lookAt": "camera", "speak": true },
-            { "at_frac": 0.55, "pose": "explain_open", "emotion": "proud", "action": "none", "fx": "sparkle", "lookAt": "camera", "speak": true }
+            { "at_frac": 0.0, "pose": "explain_open", "emotion": "proud", "fx": "none", "lookAt": "camera", "speak": true },
+            { "at_keyword": "đóng ngay", "pose": "thumbs_up", "emotion": "happy", "action": "celebrate_jump", "fx": "sparkle", "lookAt": "camera", "speak": true }
           ]
         }
       ],
       "sfx": [
-        { "type": "sparkle", "at_frac": 0.08 },
-        { "type": "pop", "at_frac": 0.54 }
+        { "type": "sparkle", "at_frac": 0.12 },
+        { "type": "pop", "at_frac": 0.62 }
       ]
     }
   ]
