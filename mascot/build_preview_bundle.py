@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-Builds a 100% self-contained single-file bundle of the V2 Cutout Puppet Rig
-(inlining compact 190px WebP Data URIs + JS runtime) for:
-  1. `mascot/rig_studio_standalone.html` (double-click offline local studio)
-  2. Optional target preview HTML containing `/*__MASCOT_ENGINE_BUNDLE__*/`
-Also generates `mascot/qa_output/qa_concept_vs_rig.png` side-by-side comparison.
+Builds a 100% self-contained single-file bundle of the V3 Whole-Arm Cutout Puppet Rig
+(inlining compact 195px WebP Data URIs + JS runtime) for:
+  1. Optional target preview HTML containing `/*__MASCOT_ENGINE_BUNDLE__*/`
+  2. `mascot/qa_output/qa_concept_vs_rig.png` side-by-side comparison.
 """
 
 import base64
@@ -52,16 +51,14 @@ def find_chrome() -> str | None:
 
 
 def build_concept_vs_rig_comparison(out_path: Path) -> None:
-    """Render side-by-side comparison: Original AI Concept 3 vs Live Rigged V2 Cutout Puppet."""
+    """Render side-by-side comparison: Original AI Concept 3 vs Live Rigged V3 Whole-Arm Cutout Puppet."""
     concept = Image.open(MASCOT_DIR / "concept_art/brand_mascot_concept.jpg").convert("RGB")
-    qa2 = Image.open(MASCOT_DIR / "qa_output/qa_poses_actions.png").convert("RGB")
-    qa1 = Image.open(MASCOT_DIR / "qa_output/qa_emotions_skins_lipsync.png").convert("RGB")
 
-    # Render a fresh crisp 480x620 PNG of the live rigged Brand Mascot in Concept 3 thumbs-up pose!
+    # Render a fresh crisp 480x600 PNG of the live rigged Brand Mascot in Concept 3 thumbs-up pose!
     harness = MASCOT_DIR / "_cmp_harness.html"
     harness.write_text(
-        """<!DOCTYPE html><html><body style="margin:0;background:#FFFBF2">
-        <svg viewBox="-210 -480 420 525" width="480" height="600" xmlns="http://www.w3.org/2000/svg">
+        """<!DOCTYPE html><html><body style="margin:0;background:#FEFAEE">
+        <svg viewBox="-190 -448 380 475" width="480" height="600" xmlns="http://www.w3.org/2000/svg">
           <g id="layer"></g>
         </svg>
         <script src="sprites_manifest.js"></script>
@@ -71,7 +68,7 @@ def build_concept_vs_rig_comparison(out_path: Path) -> None:
         <script src="svg_rig.js"></script>
         <script>
           const r = new SvgMascotRig(document.getElementById("layer"), { skin: "brand_mascot" });
-          r.renderAt(0.35, { x:0, y:0, scale:1, pose:"thumbs_up", emotion:"excited", fx:"none" }, { speaking:false, viseme:"closed", open:0 });
+          r.renderAt(0.0, { x:0, y:0, scale:1, pose:"thumbs_up", emotion:"excited", fx:"none" }, { speaking:false, viseme:"closed", open:0 });
         </script></body></html>""",
         encoding="utf-8",
     )
@@ -102,7 +99,7 @@ def build_concept_vs_rig_comparison(out_path: Path) -> None:
     canvas.paste(concept_left, (20, 68))
     canvas.paste(rig_im, (520, 68))
     draw.text((130, 26), "ORIGINAL AI CONCEPT 3 (STATIC ART)", fill=(255, 224, 130))
-    draw.text((595, 26), "BRAND MASCOT RIG V2 (14-JOINT LIVE PUPPET)", fill=(120, 232, 168))
+    draw.text((575, 26), "BRAND MASCOT RIG V3 (WHOLE-ARM LIVE PUPPET)", fill=(120, 232, 168))
     canvas.save(out_path)
     print(f"[CMP] Saved side-by-side comparison to {out_path}")
 
@@ -116,7 +113,7 @@ def main() -> None:
         html = target.read_text(encoding="utf-8")
         if "/*__MASCOT_ENGINE_BUNDLE__*/" in html:
             target.write_text(html.replace("/*__MASCOT_ENGINE_BUNDLE__*/", bundle), encoding="utf-8")
-            print(f"[BUNDLE] Embedded self-contained V2 rig into {target} ({target.stat().st_size / 1024:.1f} KB)")
+            print(f"[BUNDLE] Embedded self-contained V3 rig into {target} ({target.stat().st_size / 1024:.1f} KB)")
 
     # 2. Build side-by-side comparison PNG
     build_concept_vs_rig_comparison(MASCOT_DIR / "qa_output" / "qa_concept_vs_rig.png")

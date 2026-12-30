@@ -1,18 +1,29 @@
 /**
- * Studio-Craft 2D Cutout Puppet Rig V2 ("SvgMascotRig").
+ * Studio-Craft V3 ("100% Concept-3 Fidelity") Whole-Arm Cutout Puppet Rig ("SvgMascotRig").
  *
- * Spine / Live2D-style hierarchical 14-joint skeleton driven by high-resolution,
- * anti-aliased transparent WebP puppet parts extracted directly from the approved
- * Concept 3 Brand Mascot artwork (>95% visual fidelity to concept art).
- *
- * Normalized local coordinate system:
- *   - Origin (0, 0) = center of ground contact shadow under the character's shoes.
- *   - Total character height ~440px (y = -444..0), 1:2.6 chibi-lite proportion.
- *   - 100% deterministic: visual state is computed purely from `(t, state, lipSync)`.
+ * Architecture highlights:
+ *   1. Seamless Whole-Arm Gesture Sprites (Shoulder Ball-Cap -> Sleeve -> Rolled Cuff -> Forearm -> Chibi Hand)
+ *      mounted at exact circular shoulder ball-joint sockets `(±shX, shY)` behind the torso's curved armhole seam:
+ *      ZERO wrist cut seams, ZERO broken elbow cuffs, ZERO shoulder bumps across all 8 poses & 2 actions.
+ *   2. Parabolic Chin-Cut Heads pivoting cleanly over the torso's stationary neck & collar shadow:
+ *      ZERO double-neck outline ticks and ZERO collar gaps across all 19 heads on all 3 skins.
+ *   3. Authentic Pelvis + Relaxed Trousers + Chunky Sneakers assembly:
+ *      100% identical silhouette to `brand_mascot_concept.jpg` in standing poses, seamless hip rotation in walks/jumps.
+ *   4. Authentic AI-Painted Lip-Sync Mouth Viseme Sprites (`mouth_mm`, `mouth_aa`, `mouth_oo`, `mouth_ee`, `mouth_smile_open`)
+ *      with cosine-feathered cheek blending for `brand_mascot` (plus studio vector fallback for secondary skins).
  */
 (function (global) {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const XLINK_NS = "http://www.w3.org/1999/xlink";
+
+  const DEFAULT_SPRITE_BASE = (function () {
+    try {
+      if (typeof document !== "undefined" && document.currentScript && document.currentScript.src) {
+        return document.currentScript.src.replace(/[^/]*$/, "");
+      }
+    } catch (_e) {}
+    return "";
+  })();
 
   function el(tag, attrs = {}, parent = null) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -36,12 +47,12 @@
 
   function resolveSpriteUrl(relPath, baseUrl = "") {
     if (!relPath) return "";
-    // Prefer embedded data URI bundle when running inside self-contained inline HTML widgets
     if (global.MascotSpriteDataUris && global.MascotSpriteDataUris[relPath]) {
       return global.MascotSpriteDataUris[relPath];
     }
-    if (!baseUrl) return relPath;
-    const cleanBase = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+    const base = baseUrl || DEFAULT_SPRITE_BASE;
+    if (!base) return relPath;
+    const cleanBase = base.endsWith("/") ? base : base + "/";
     return cleanBase + relPath;
   }
 
@@ -59,11 +70,9 @@
     }
     if (!defs.querySelector("#mascot-drop-shadow")) {
       const f = el("filter", { id: "mascot-drop-shadow", x: "-18%", y: "-12%", width: "136%", height: "124%" }, defs);
-      el("feDropShadow", { dx: "0", dy: "5", stdDeviation: "4", "flood-color": "#2C1E1A", "flood-opacity": "0.14" }, f);
+      el("feDropShadow", { dx: "0", dy: "4", stdDeviation: "3.5", "flood-color": "#2C1E1A", "flood-opacity": "0.12" }, f);
     }
-    // Soft feathered radial skin patches for seamless live lip-sync over AI-painted heads
     const patchColors = {
-      "mascot-mouth-patch-default": "#F7C8A4",
       "mascot-mouth-patch-uncle": "#EBB68D",
       "mascot-mouth-patch-doc": "#F7C9A7",
     };
@@ -71,99 +80,51 @@
       if (!defs.querySelector("#" + gid)) {
         const g = el("radialGradient", { id: gid, cx: "50%", cy: "50%", r: "50%" }, defs);
         el("stop", { offset: "0%", "stop-color": hex, "stop-opacity": "1" }, g);
-        el("stop", { offset: "70%", "stop-color": hex, "stop-opacity": "0.98" }, g);
+        el("stop", { offset: "68%", "stop-color": hex, "stop-opacity": "0.96" }, g);
         el("stop", { offset: "100%", "stop-color": hex, "stop-opacity": "0" }, g);
       }
     }
   }
 
   /**
-   * Studio Concept-3-matched thin-ink Lip-Sync viseme renderer.
-   * Shown ONLY while `lipSync.speaking === true`; hidden when resting so the
-   * 100% authentic AI-illustrated expression mouth shines untouched.
+   * Fallback thin-ink vector mouth for secondary skins (`neighbor_uncle`, `expert_doc`) when speaking.
    */
-  function renderSpeakingMouth(group, viseme, openAmt, mood, skinId) {
+  function renderSecondarySpeakingMouth(group, viseme, openAmt, mood, skinId) {
     group.innerHTML = "";
     const ink = "#38231D";
     const inner = "#9A3F38";
     const tongue = "#DE7B71";
     const teeth = "#FFFDF8";
     const k = clamp(openAmt, 0.22, 1.0);
+    const patchId = skinId === "neighbor_uncle" ? "mascot-mouth-patch-uncle" : "mascot-mouth-patch-doc";
 
-    const patchId =
-      skinId === "neighbor_uncle"
-        ? "mascot-mouth-patch-uncle"
-        : skinId === "expert_doc"
-        ? "mascot-mouth-patch-doc"
-        : "mascot-mouth-patch-default";
-
-    // Soft feathered skin patch seamlessly covers the static mouth underneath
-    el("ellipse", {
-      cx: "0",
-      cy: "2",
-      rx: "25",
-      ry: "17",
-      fill: `url(#${patchId})`,
-    }, group);
+    el("ellipse", { cx: "0", cy: "2", rx: "21", ry: "14", fill: `url(#${patchId})` }, group);
 
     if (viseme === "closed" || viseme === "mm") {
-      const w = viseme === "mm" ? 11 : 14;
-      const curve = mood === "stressed" ? -1.5 : 3.5;
-      el("path", {
-        d: `M${-w},1 Q0,${curve} ${w},1`,
-        fill: "none",
-        stroke: ink,
-        "stroke-width": "2.4",
-        "stroke-linecap": "round",
-      }, group);
+      const w = viseme === "mm" ? 10 : 13;
+      const curve = mood === "stressed" ? -1.5 : 3;
+      el("path", { d: `M${-w},1 Q0,${curve} ${w},1`, fill: "none", stroke: ink, "stroke-width": "2.3", "stroke-linecap": "round" }, group);
       return;
     }
-
     if (viseme === "oo") {
-      const rx = 6.5 + k * 3.5;
-      const ry = 5.5 + k * 5.2;
-      el("ellipse", {
-        cx: "0", cy: "2", rx: rx.toFixed(1), ry: ry.toFixed(1),
-        fill: inner, stroke: ink, "stroke-width": "2.4",
-      }, group);
-      el("ellipse", {
-        cx: "0", cy: (2 + ry * 0.34).toFixed(1),
-        rx: (rx * 0.56).toFixed(1), ry: (ry * 0.34).toFixed(1),
-        fill: tongue,
-      }, group);
+      const rx = 5.8 + k * 3.0;
+      const ry = 5.0 + k * 4.5;
+      el("ellipse", { cx: "0", cy: "2", rx: rx.toFixed(1), ry: ry.toFixed(1), fill: inner, stroke: ink, "stroke-width": "2.3" }, group);
       return;
     }
-
-    if (viseme === "ee") {
-      const h = 4.5 + k * 5.2;
-      const pathD = `M-15,-1 Q0,-3 15,-1 C15,${h.toFixed(1)} 8,${(h + 3).toFixed(1)} 0,${(h + 3).toFixed(1)} C-8,${(h + 3).toFixed(1)} -15,${h.toFixed(1)} -15,-1 Z`;
-      el("path", { d: pathD, fill: inner }, group);
-      el("path", { d: "M-13,-0.5 Q0,-2 13,-0.5 L11.5,3 Q0,3.8 -11.5,3 Z", fill: teeth }, group);
-      el("path", { d: pathD, fill: "none", stroke: ink, "stroke-width": "2.3", "stroke-linejoin": "round" }, group);
-      return;
-    }
-
-    // "aa" | "smile_open" — matches the exact slender warm D-smile of Concept 3!
-    const wide = 14 + k * 3.5;
-    const depth = 6 + k * 8;
-    const topY = -2;
-    const pathD = `M${-wide.toFixed(1)},${topY} Q0,${topY + 2.2} ${wide.toFixed(1)},${topY} C${(wide * 0.9).toFixed(1)},${depth.toFixed(1)} ${(wide * 0.45).toFixed(1)},${(depth + 3.2).toFixed(1)} 0,${(depth + 3.2).toFixed(1)} C${(-wide * 0.45).toFixed(1)},${(depth + 3.2).toFixed(1)} ${(-wide * 0.9).toFixed(1)},${depth.toFixed(1)} ${-wide.toFixed(1)},${topY} Z`;
+    const wide = 12 + k * 3;
+    const depth = 5 + k * 6.5;
+    const pathD = `M${-wide.toFixed(1)},-1.5 Q0,0.5 ${wide.toFixed(1)},-1.5 C${(wide * 0.9).toFixed(1)},${depth.toFixed(1)} ${(-wide * 0.9).toFixed(1)},${depth.toFixed(1)} ${-wide.toFixed(1)},-1.5 Z`;
     el("path", { d: pathD, fill: inner }, group);
-    if (depth > 7) {
-      el("path", {
-        d: `M${(-wide * 0.54).toFixed(1)},${(depth + 0.8).toFixed(1)} Q0,${(depth - 5.2).toFixed(1)} ${(wide * 0.54).toFixed(1)},${(depth + 0.8).toFixed(1)} Q0,${(depth + 3.5).toFixed(1)} ${(-wide * 0.54).toFixed(1)},${(depth + 0.8).toFixed(1)} Z`,
-        fill: tongue,
-      }, group);
+    el("path", { d: `M${(-wide * 0.8).toFixed(1)},-1 L${(wide * 0.8).toFixed(1)},-1 L${(wide * 0.7).toFixed(1)},3 L${(-wide * 0.7).toFixed(1)},3 Z`, fill: teeth }, group);
+    if (depth > 6.5) {
+      el("ellipse", { cx: "0", cy: (depth - 1.5).toFixed(1), rx: (wide * 0.45).toFixed(1), ry: "2.6", fill: tongue }, group);
     }
-    el("path", {
-      d: `M${(-wide * 0.82).toFixed(1)},${topY + 0.6} Q0,${topY + 2.8} ${(wide * 0.82).toFixed(1)},${topY + 0.6} L${(wide * 0.72).toFixed(1)},${topY + 4.4} Q0,${topY + 5.8} ${(-wide * 0.72).toFixed(1)},${topY + 4.4} Z`,
-      fill: teeth,
-    }, group);
-    el("path", { d: pathD, fill: "none", stroke: ink, "stroke-width": "2.4", "stroke-linejoin": "round" }, group);
+    el("path", { d: pathD, fill: "none", stroke: ink, "stroke-width": "2.3", "stroke-linejoin": "round" }, group);
   }
 
   /**
-   * Warm Storybook Comic FX overlay (matched to Concept 3's delicate ink lineweight).
+   * Concept-3 matched Comic FX overlay (sweat drop on temple, ?, !, 4-point golden sparkles).
    */
   function renderComicFx(group, fxType, t) {
     group.innerHTML = "";
@@ -171,55 +132,48 @@
     const ink = "#38231D";
 
     if (fxType === "sweat") {
-      const dropY = (Math.sin(t * 4.5) * 0.5 + 0.5) * 9;
-      const g = el("g", { transform: `translate(64, ${(-118 + dropY).toFixed(1)})` }, group);
+      // Positioned right on upper-right hair temple matching Concept 3 top-right bust!
+      const dropY = (Math.sin(t * 4.5) * 0.5 + 0.5) * 7;
+      const g = el("g", { transform: `translate(52, ${(-118 + dropY).toFixed(1)})` }, group);
       el("path", {
-        d: "M0,-15 C8,-3 11,5 9,12 C7,18 -7,18 -9,12 C-11,5 -8,-3 0,-15 Z",
-        fill: "url(#mascot-sweat-grad)", stroke: ink, "stroke-width": "2.5", "stroke-linejoin": "round",
+        d: "M0,-14 C7,-3 10,5 8,11 C6,17 -6,17 -8,11 C-10,5 -7,-3 0,-14 Z",
+        fill: "url(#mascot-sweat-grad)", stroke: ink, "stroke-width": "2.4", "stroke-linejoin": "round",
       }, g);
-      el("ellipse", { cx: "-2.8", cy: "4", rx: "2.1", ry: "4.4", fill: "#FFFFFF", opacity: "0.88", transform: "rotate(-12)" }, g);
-      el("circle", { cx: "13", cy: "20", r: "3.4", fill: "#7ACFFF", stroke: ink, "stroke-width": "2.0" }, g);
+      el("ellipse", { cx: "-2.4", cy: "3.5", rx: "1.9", ry: "4.0", fill: "#FFFFFF", opacity: "0.88", transform: "rotate(-12)" }, g);
     } else if (fxType === "question") {
-      const bob = Math.sin(t * 5.2) * 5;
-      const tilt = Math.sin(t * 3.8) * 6;
-      const g = el("g", { transform: `translate(86, ${(-148 + bob).toFixed(1)}) rotate(${tilt.toFixed(1)})` }, group);
-      el("path", {
-        d: "M-10,-12 C-10,-24 12,-24 12,-10 C12,-2 2,0 2,8",
-        fill: "none", stroke: ink, "stroke-width": "11", "stroke-linecap": "round",
-      }, g);
-      el("path", {
-        d: "M-10,-12 C-10,-24 12,-24 12,-10 C12,-2 2,0 2,8",
-        fill: "none", stroke: "#F6B73C", "stroke-width": "6", "stroke-linecap": "round",
-      }, g);
-      el("circle", { cx: "2", cy: "19", r: "5.5", fill: "#F6B73C", stroke: ink, "stroke-width": "2.6" }, g);
+      const bob = Math.sin(t * 5.2) * 4;
+      const tilt = Math.sin(t * 3.8) * 5;
+      const g = el("g", { transform: `translate(78, ${(-140 + bob).toFixed(1)}) rotate(${tilt.toFixed(1)})` }, group);
+      el("path", { d: "M-9,-11 C-9,-22 11,-22 11,-9 C11,-2 2,0 2,7", fill: "none", stroke: ink, "stroke-width": "10", "stroke-linecap": "round" }, g);
+      el("path", { d: "M-9,-11 C-9,-22 11,-22 11,-9 C11,-2 2,0 2,7", fill: "none", stroke: "#F6B73C", "stroke-width": "5.5", "stroke-linecap": "round" }, g);
+      el("circle", { cx: "2", cy: "17", r: "5", fill: "#F6B73C", stroke: ink, "stroke-width": "2.4" }, g);
     } else if (fxType === "exclaim") {
-      const pop = 1 + Math.sin(t * 9.0) * 0.08;
-      const g = el("g", { transform: `translate(84, -154) scale(${pop.toFixed(3)})` }, group);
-      el("path", { d: "M-12,-24 L-20,-33 M12,-24 L20,-33 M0,-29 L0,-39", stroke: "#E63946", "stroke-width": "3.4", "stroke-linecap": "round" }, g);
-      el("rect", { x: "-5", y: "-21", width: "10", height: "27", rx: "5", fill: "#E63946", stroke: ink, "stroke-width": "2.8" }, g);
-      el("circle", { cx: "0", cy: "16", r: "5.4", fill: "#E63946", stroke: ink, "stroke-width": "2.8" }, g);
+      const pop = 1 + Math.sin(t * 9.0) * 0.07;
+      const g = el("g", { transform: `translate(78, -144) scale(${pop.toFixed(3)})` }, group);
+      el("path", { d: "M-11,-22 L-18,-30 M11,-22 L18,-30 M0,-26 L0,-36", stroke: "#E63946", "stroke-width": "3.2", "stroke-linecap": "round" }, g);
+      el("rect", { x: "-4.5", y: "-19", width: "9", height: "25", rx: "4.5", fill: "#E63946", stroke: ink, "stroke-width": "2.6" }, g);
+      el("circle", { cx: "0", cy: "15", r: "5", fill: "#E63946", stroke: ink, "stroke-width": "2.6" }, g);
     } else if (fxType === "sparkle") {
-      // Delicate 4-point golden stars matching Concept 3 bottom-right!
       const stars = [
-        { x: -96, y: -42, base: 13, ph: 0 },
-        { x: 96, y: -88, base: 14, ph: 1.4 },
-        { x: -84, y: -116, base: 9, ph: 2.6 },
+        { x: -86, y: -28, base: 11.5, ph: 0 },
+        { x: 86, y: -74, base: 12.5, ph: 1.4 },
+        { x: -74, y: -102, base: 8.0, ph: 2.6 },
       ];
       for (const st of stars) {
-        const sc = 0.72 + Math.sin(t * 5.6 + st.ph) * 0.28;
+        const sc = 0.75 + Math.sin(t * 5.6 + st.ph) * 0.25;
         const r = st.base * sc;
-        const ri = r * 0.30;
+        const ri = r * 0.29;
         const g = el("g", { transform: `translate(${st.x}, ${st.y})` }, group);
         el("path", {
           d: `M0,${-r} Q${ri * 0.45},${-ri * 0.45} ${r},0 Q${ri * 0.45},${ri * 0.45} 0,${r} Q${-ri * 0.45},${ri * 0.45} ${-r},0 Q${-ri * 0.45},${-ri * 0.45} 0,${-r} Z`,
-          fill: "#FFE473", stroke: "#BA8320", "stroke-width": "2.0", "stroke-linejoin": "round",
+          fill: "#FFE473", stroke: "#BA8320", "stroke-width": "1.9", "stroke-linejoin": "round",
         }, g);
       }
     }
   }
 
   /**
-   * High-Fidelity Cutout Puppet Rig class.
+   * Studio V3 Whole-Arm Cutout Puppet Rig.
    */
   class SvgMascotRig {
     constructor(parentSvgGroup, options = {}) {
@@ -229,9 +183,6 @@
       this.seed = this._hashSeed(this.actorId);
       this.skinId = options.skin || "brand_mascot";
       this.skin = global.MascotSkins.get(this.skinId);
-      this._lastHandL = null;
-      this._lastHandR = null;
-      this._armRInFront = false;
 
       const svgRoot = parentSvgGroup.ownerSVGElement || parentSvgGroup;
       ensureSharedDefs(svgRoot);
@@ -262,22 +213,19 @@
     setSkin(skinIdOrObj) {
       this.skinId = typeof skinIdOrObj === "string" ? skinIdOrObj : (skinIdOrObj.id || "brand_mascot");
       this.skin = typeof skinIdOrObj === "string" ? global.MascotSkins.get(skinIdOrObj) : skinIdOrObj;
-      this._lastHandL = null;
-      this._lastHandR = null;
-      this._armRInFront = false;
       this._buildSkeleton();
     }
 
     _buildSkeleton() {
       this.root.innerHTML = "";
       const ms = this._getManifestSkin();
-      this.mode = ms ? ms.mode : "full_cutout";
+      this.isPrimary = this.skinId === "brand_mascot";
       const bs = (this.skin && this.skin.bodyScale) || { x: 1, y: 1 };
 
-      // Ground contact shadow (matches Concept 3 soft warm ellipse under sneakers)
+      // Warm Concept-3 ground contact shadow ellipse
       this.shadowEl = el("ellipse", {
-        cx: "0", cy: "0", rx: "66", ry: "13",
-        fill: "#4A3628", opacity: "0.14",
+        cx: "0", cy: "0", rx: "84", ry: "14",
+        fill: "#4A3628", opacity: "0.13",
       }, this.root);
 
       this.bodyRoot = el("g", {
@@ -285,227 +233,208 @@
         filter: "url(#mascot-drop-shadow)",
       }, this.root);
 
-      // 1. LEGS LAYER (anchored at hip height y = -150)
-      this.legsGroup = el("g", { transform: "translate(0, -150)" }, this.bodyRoot);
-      if (this.mode === "full_cutout") {
-        // Strokeless khaki pelvis fill behind thighs so crotch/hips stay 100% seamless during walks/jumps!
-        el("rect", {
-          x: "-38", y: "-16", width: "76", height: "34", rx: "14",
-          fill: "#CBB088", stroke: "none",
+      this.hipBaseY = this.isPrimary ? -140 : -150;
+
+      // 1. LEGS + PELVIS LAYER
+      this.legsGroup = el("g", { transform: `translate(0, ${this.hipBaseY})` }, this.bodyRoot);
+      if (this.isPrimary) {
+        this.legL = this._buildLeg(-28, "leg_L", -38, -10, 76, 154);
+        this.legR = this._buildLeg(28, "leg_R", -38, -10, 76, 154);
+        // Authentic khaki trouser pelvis (J-fly stitch & pocket lines) tucked strictly inside thigh contours!
+        el("image", {
+          href: this._partUrl("pelvis"),
+          x: "-42",
+          y: "-14",
+          width: "84",
+          height: "36",
+          preserveAspectRatio: "none",
         }, this.legsGroup);
-        this.legL = this._buildFullCutoutLeg(-25, -1);
-        this.legR = this._buildFullCutoutLeg(25, 1);
       } else {
-        this.legL = this._buildSimpleCutoutLeg(-24, "leg_L");
-        this.legR = this._buildSimpleCutoutLeg(24, "leg_R");
+        const isDoc = this.skinId === "expert_doc";
+        this.legL = this._buildLeg(-24, "leg_L", -28, isDoc ? -4 : -10, 56, isDoc ? 156 : 162);
+        this.legR = this._buildLeg(24, "leg_R", -28, isDoc ? -4 : -10, 56, isDoc ? 156 : 162);
       }
 
-      // 2. TORSO + ARMS + HEAD LAYER
-      this.torsoPivot = el("g", { transform: "translate(0, -150)" }, this.bodyRoot);
+      // 2. TORSO + WHOLE-ARM SOCKETS + HEAD LAYER
+      this.torsoPivot = el("g", { transform: `translate(0, ${this.hipBaseY})` }, this.bodyRoot);
       this.torsoScale = el("g", {}, this.torsoPivot);
 
-      // Back arms sit tucked behind torso jacket edges for seamless shoulder silhouette
+      // Back Arm Sockets (tucked cleanly inside torso's curved shoulder stitch seams -> ZERO shoulder bump!)
       this.backArmsGroup = el("g", {}, this.torsoScale);
-      if (this.mode === "full_cutout") {
-        this.armL = this._buildFullCutoutArm(-48, -104, -1, this.backArmsGroup);
-        this.armR = this._buildFullCutoutArm(48, -104, 1, this.backArmsGroup);
-      } else {
-        this.armL = this._buildSimpleCutoutArm(-39, -104, "arm_L", this.backArmsGroup);
-        this.armR = this._buildSimpleCutoutArm(39, -104, "arm_R", this.backArmsGroup);
-      }
+      const shX = this.isPrimary ? 46 : 34;
+      const shY = this.isPrimary ? -97 : -105;
+      this.armL = this._buildWholeArmSocket(-shX, shY, -1, this.backArmsGroup);
+      this.armR = this._buildWholeArmSocket(shX, shY, 1, this.backArmsGroup);
 
-      // Torso Sprite (cozy broad Concept 3 overshirt overlapping cleanly over relaxed trousers)
+      // Torso Sprite (cozy boxy Concept 3 overshirt + authentic painted neck + full curved bottom jacket hem!)
       this.torsoArt = el("g", {}, this.torsoScale);
-      if (this.mode === "full_cutout") {
+      if (this.isPrimary) {
         el("image", {
           href: this._partUrl("torso"),
-          x: "-80",
-          y: "-142",
-          width: "160",
-          height: "174",
-          preserveAspectRatio: "xMidYMid meet",
+          x: "-68",
+          y: "-129",
+          width: "136",
+          height: "152",
+          preserveAspectRatio: "none",
         }, this.torsoArt);
       } else {
-        // Secondary skins (neighbor_uncle / expert_doc)
         const isDoc = this.skinId === "expert_doc";
         el("image", {
           href: this._partUrl("torso"),
           x: isDoc ? "-58" : "-60",
           y: "-132",
           width: isDoc ? "116" : "120",
-          height: isDoc ? "202" : "172",
+          height: isDoc ? "198" : "170",
           preserveAspectRatio: "xMidYMid meet",
         }, this.torsoArt);
       }
 
-      // Head Layer (snug Concept 3 neck height + bottom-aligned headImg for zero gap!)
-      this.headBaseY = this.mode === "full_cutout" ? -125 : -118;
+      // 3. CHIN-CUT HEAD LAYER (bottom of chin pivots snugly over torso's painted neck -> ZERO collar gap!)
+      this.headBaseY = this.isPrimary ? -119 : (this.skinId === "expert_doc" ? -122 : -118);
       this.headPivot = el("g", { transform: `translate(0, ${this.headBaseY})` }, this.torsoScale);
       this.headGroup = el("g", {}, this.headPivot);
 
-      // Head sprite (exact 1:2.55 cozy Concept 3 chibi-lite head scale!)
-      const headW = this.mode === "full_cutout" ? 186 : 158;
-      const headH = this.mode === "full_cutout" ? 206 : 182;
+      const headW = this.isPrimary ? 172 : 152;
+      const headH = this.isPrimary ? 182 : 162;
+      this.headW = headW;
+      this.headH = headH;
       this.headImg = el("image", {
         href: this._partUrl("head_neutral"),
         x: String(-headW / 2),
-        y: String(-headH + 14),
+        y: String(-headH),
         width: String(headW),
         height: String(headH),
         preserveAspectRatio: "xMidYMax meet",
       }, this.headGroup);
 
-      // Live Lip-Sync Mouth Overlay (hidden when silent so AI expression art is 100% untouched!)
-      const mouthY = this.skinId === "neighbor_uncle" ? -37 : -41;
-      this.mouthGroup = el("g", {
-        transform: `translate(0, ${mouthY})`,
-        style: "display:none",
-      }, this.headGroup);
+      // Live Lip-Sync Layer: authentic AI-painted mouth viseme sprite for Brand Mascot!
+      if (this.isPrimary) {
+        // Chin-cut Brand Mascot head aspect ~374:391 => rendered height = 172 * 391/374 = 179.8px.
+        // Mouth center at 0.814 from top => y = -179.8 * (1 - 0.814) = -33.4!
+        this.mouthCenterY = -33.4;
+        this.mouthGroup = el("g", { transform: `translate(0, ${this.mouthCenterY})`, style: "display:none" }, this.headGroup);
+        this.mouthImg = el("image", {
+          href: this._partUrl("mouth_aa"),
+          x: "-25.0",
+          y: "-12.2",
+          width: "50.0",
+          height: "24.4",
+          preserveAspectRatio: "none",
+        }, this.mouthGroup);
+      } else {
+        this.mouthImg = null;
+        this.mouthCenterY = -28;
+        this.mouthGroup = el("g", { transform: "translate(0, -28)", style: "display:none" }, this.headGroup);
+      }
 
-      // Optional front arm slot (elevated above torso & chin ONLY for thinking_chin pose!)
+      // Front Arm Slot (elevated above torso & chin ONLY when an arm reaches across chest/chin, e.g. `chin_think`)
       this.frontArmsGroup = el("g", {}, this.torsoScale);
 
-      // Animated Comic FX layer (always on top!)
+      // Animated Comic FX layer
       this.fxGroup = el("g", {}, this.headGroup);
     }
 
-    _buildFullCutoutLeg(hipX, side) {
+    _buildLeg(hipX, partKey, imgX, imgY, imgW, imgH) {
       const hip = el("g", { transform: `translate(${hipX}, 0)` }, this.legsGroup);
-      // Relaxed wide khaki trouser thigh matching Concept 3 seamlessly!
-      el("image", {
-        href: this._partUrl("thigh"),
-        x: "-30",
-        y: "-18",
-        width: "60",
-        height: "96",
-        transform: side < 0 ? "scale(-1, 1)" : "",
-        preserveAspectRatio: "xMidYMid meet",
-      }, hip);
-
-      const knee = el("g", { transform: "translate(0, 56)" }, hip);
-      // Relaxed cuffed shin + bold chunky navy-cream sneakers matching Concept 3!
-      el("image", {
-        href: this._partUrl("shin_shoe"),
-        x: "-32",
-        y: "-18",
-        width: "72",
-        height: "120",
-        transform: side < 0 ? "scale(-1, 1)" : "",
-        preserveAspectRatio: "xMidYMid meet",
-      }, knee);
-
-      const foot = el("g", { transform: "translate(0, 88)" }, knee);
-      return { hip, knee, foot };
-    }
-
-    _buildSimpleCutoutLeg(hipX, partKey) {
-      const hip = el("g", { transform: `translate(${hipX}, 0)` }, this.legsGroup);
-      const isDoc = this.skinId === "expert_doc";
       el("image", {
         href: this._partUrl(partKey),
-        x: isDoc ? "-28" : "-27",
-        y: isDoc ? "-6" : "-12",
-        width: isDoc ? "56" : "54",
-        height: isDoc ? "160" : "164",
+        x: String(imgX),
+        y: String(imgY),
+        width: String(imgW),
+        height: String(imgH),
         preserveAspectRatio: "xMidYMid meet",
       }, hip);
-      const knee = el("g", {}, hip);
-      const foot = el("g", {}, knee);
-      return { hip, knee, foot };
+      return { hip, hipX };
     }
 
-    _buildFullCutoutArm(shX, shY, side, parent) {
+    _buildWholeArmSocket(shX, shY, side, parent) {
       const shoulder = el("g", { transform: `translate(${shX}, ${shY})` }, parent);
-      // Fuller cozy navy overshirt upper sleeve matching Concept 3
-      el("image", {
-        href: this._partUrl("upper_arm"),
-        x: "-19",
-        y: "-13",
-        width: "38",
-        height: "76",
-        transform: side < 0 ? "scale(-1, 1)" : "",
-        preserveAspectRatio: "xMidYMid meet",
-      }, shoulder);
-
-      // Elbow pivot with fuller rolled denim cuff + tapered peach forearm
-      const elbow = el("g", { transform: "translate(0, 46)" }, shoulder);
-      el("image", {
-        href: this._partUrl("forearm"),
-        x: "-21",
-        y: "-15",
-        width: "42",
-        height: "68",
-        transform: side < 0 ? "scale(-1, 1)" : "",
-        preserveAspectRatio: "xMidYMid meet",
-      }, elbow);
-
-      // Wrist pivot with expressive chunky AI-painted hand sprite
-      const wrist = el("g", { transform: "translate(0, 44)" }, elbow);
-      const handWrap = el("g", { transform: `scale(${side}, 1)` }, wrist);
-      const handImg = el("image", {
-        href: this._partUrl("hand_open"),
-        x: "-25",
-        y: "-11",
+      const mirror = el("g", { transform: `scale(${side}, 1)` }, shoulder);
+      const img = el("image", {
+        href: this._partUrl("arm_relaxed"),
+        x: "0",
+        y: "0",
         width: "50",
-        height: "52",
-        preserveAspectRatio: "xMidYMid meet",
-      }, handWrap);
-      const propSlot = el("g", { class: "mascot-prop-slot", transform: "translate(0, 14)" }, handWrap);
-
-      return { shoulder, elbow, wrist, handImg, handWrap, propSlot, side, shX, shY };
-    }
-
-    _buildSimpleCutoutArm(shX, shY, partKey, parent) {
-      const shoulder = el("g", { transform: `translate(${shX}, ${shY})` }, parent);
-      el("image", {
-        href: this._partUrl(partKey),
-        x: "-26",
-        y: "-14",
-        width: "52",
-        height: "136",
-        preserveAspectRatio: "xMidYMid meet",
-      }, shoulder);
-      const elbow = el("g", {}, shoulder);
-      const wrist = el("g", {}, elbow);
-      return { shoulder, elbow, wrist, handImg: null, propSlot: null, side: shX < 0 ? -1 : 1, shX, shY };
-    }
-
-    _setHandSprite(arm, poseType) {
-      if (!arm.handImg) return;
-      const map = {
-        open: "hand_open",
-        point: "hand_point",
-        thumbs_up: "hand_thumbs_up",
-        fist: "hand_fist",
-        hip: "hand_fist",
-        hold: "hand_fist",
-        chin: "hand_chin",
+        height: "140",
+        preserveAspectRatio: "none",
+      }, mirror);
+      const propSlot = el("g", { class: "mascot-prop-slot", transform: "translate(56, 72)" }, mirror);
+      return {
+        shoulder,
+        mirror,
+        img,
+        propSlot,
+        side,
+        shX,
+        shY,
+        currentKey: null,
+        inFront: false,
       };
-      const key = map[poseType] || "hand_open";
-      setImgHref(arm.handImg, this._partUrl(key));
+    }
 
-      // Fine-tuned wrist offsets & Concept-3 expressive hand sizes
-      if (key === "hand_thumbs_up") {
-        arm.handImg.setAttribute("x", "-26");
-        arm.handImg.setAttribute("y", "-14");
-        arm.handImg.setAttribute("width", "56");
-        arm.handImg.setAttribute("height", "56");
-      } else if (key === "hand_point" || key === "hand_chin") {
-        arm.handImg.setAttribute("x", "-24");
-        arm.handImg.setAttribute("y", "-12");
-        arm.handImg.setAttribute("width", "48");
-        arm.handImg.setAttribute("height", "54");
-      } else if (key === "hand_fist") {
-        arm.handImg.setAttribute("x", "-21");
-        arm.handImg.setAttribute("y", "-10");
-        arm.handImg.setAttribute("width", "42");
-        arm.handImg.setAttribute("height", "42");
-      } else {
-        arm.handImg.setAttribute("x", "-25");
-        arm.handImg.setAttribute("y", "-11");
-        arm.handImg.setAttribute("width", "50");
-        arm.handImg.setAttribute("height", "52");
+    /**
+     * Resolve requested arm gesture shape + extra angle fallback for secondary skins.
+     */
+    _resolveArmGesture(requestedShape, baseRot, side) {
+      const ms = this._getManifestSkin();
+      const arms = (ms && ms.arms) || {};
+      const shape = requestedShape || "relaxed";
+
+      if (arms[shape]) {
+        return { meta: arms[shape], rot: baseRot, key: shape };
       }
+
+      // Intelligent fallbacks for secondary skins (`neighbor_uncle` has relaxed/explain_open/thumbs_up;
+      // `expert_doc` has relaxed/explain_open/point_up)
+      if (this.skinId === "neighbor_uncle") {
+        if (shape === "point_side") return { meta: arms.explain_open, rot: baseRot - side * 14, key: "explain_open" };
+        if (shape === "raised_high") return { meta: arms.thumbs_up, rot: baseRot - side * 24, key: "thumbs_up" };
+        if (shape === "chin_think") return { meta: arms.thumbs_up, rot: baseRot - side * 8, key: "thumbs_up" };
+        if (shape === "hip") return { meta: arms.relaxed, rot: baseRot + side * 6, key: "relaxed" };
+        return { meta: arms.thumbs_up || arms.relaxed, rot: baseRot, key: "thumbs_up" };
+      }
+
+      if (this.skinId === "expert_doc") {
+        if (shape === "thumbs_up") return { meta: arms.point_up, rot: baseRot, key: "point_up" };
+        if (shape === "point_side") return { meta: arms.point_up, rot: baseRot + side * 26, key: "point_up" };
+        if (shape === "raised_high") return { meta: arms.point_up, rot: baseRot - side * 14, key: "point_up" };
+        if (shape === "chin_think") return { meta: arms.point_up, rot: baseRot - side * 6, key: "point_up" };
+        if (shape === "hip") return { meta: arms.relaxed, rot: baseRot + side * 6, key: "relaxed" };
+        return { meta: arms.point_up || arms.relaxed, rot: baseRot, key: "point_up" };
+      }
+
+      const fallbackKey = Object.keys(arms)[0] || "relaxed";
+      return { meta: arms[fallbackKey], rot: baseRot, key: fallbackKey };
+    }
+
+    _updateWholeArm(arm, requestedShape, baseRot) {
+      const { meta, rot, key } = this._resolveArmGesture(requestedShape, baseRot, arm.side);
+      if (!meta) return;
+
+      // Dynamic Z-order: bring arm in front of torso/lapel ONLY when `meta.inFront` is true (`chin_think`)
+      const wantFront = !!meta.inFront && arm.side > 0;
+      if (wantFront !== arm.inFront) {
+        (wantFront ? this.frontArmsGroup : this.backArmsGroup).appendChild(arm.shoulder);
+        arm.inFront = wantFront;
+      }
+
+      if (arm.currentKey !== key) {
+        setImgHref(arm.img, this._partUrl(meta.part));
+        const ox = -meta.w * meta.px;
+        const oy = -meta.h * meta.py;
+        arm.img.setAttribute("x", ox.toFixed(1));
+        arm.img.setAttribute("y", oy.toFixed(1));
+        arm.img.setAttribute("width", meta.w.toFixed(1));
+        arm.img.setAttribute("height", meta.h.toFixed(1));
+        const mirrorScale = meta.noSideMirror ? 1 : arm.side;
+        arm.mirror.setAttribute("transform", `scale(${mirrorScale}, 1)`);
+        arm.currentKey = key;
+      }
+
+      // Slight shoulder anchor adjustment when `chin_think` crosses in front of right lapel so finger lands right under chin!
+      const sx = wantFront ? arm.shX + 4 : arm.shX;
+      const sy = wantFront ? arm.shY + 10 : arm.shY;
+      arm.shoulder.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot.toFixed(2)})`);
     }
 
     /**
@@ -529,64 +458,38 @@
 
       // Ground shadow shrinks smoothly during jumps
       const airHeight = Math.max(0, -finalPose.torsoY);
-      const shScale = clamp(1 - airHeight / 170, 0.52, 1.05);
+      const shScale = clamp(1 - airHeight / 170, 0.52, 1.04);
       this.shadowEl.setAttribute("transform", `scale(${shScale.toFixed(3)}, ${shScale.toFixed(3)})`);
 
       // Torso bounce, tilt, squash & stretch
-      const ty = -150 + finalPose.torsoY;
+      const ty = this.hipBaseY + finalPose.torsoY;
       this.torsoPivot.setAttribute("transform", `translate(0, ${ty.toFixed(1)}) rotate(${finalPose.bodyTilt.toFixed(2)})`);
       this.torsoScale.setAttribute("transform", `scale(${finalPose.squashX.toFixed(3)}, ${finalPose.squashY.toFixed(3)})`);
 
-      // Legs
+      // Legs + Pelvis
       const legOffsetY = Math.min(0, finalPose.torsoY * 0.72);
-      this.legsGroup.setAttribute("transform", `translate(0, ${(-150 + legOffsetY).toFixed(1)})`);
-      if (this.mode === "full_cutout") {
-        this.legL.hip.setAttribute("transform", `translate(-25, ${(-(finalPose.legLiftL || 0)).toFixed(1)}) rotate(${finalPose.legLUpper.toFixed(2)})`);
-        this.legL.knee.setAttribute("transform", `translate(0, 56) rotate(${finalPose.legLLower.toFixed(2)})`);
-        this.legR.hip.setAttribute("transform", `translate(25, ${(-(finalPose.legLiftR || 0)).toFixed(1)}) rotate(${finalPose.legRUpper.toFixed(2)})`);
-        this.legR.knee.setAttribute("transform", `translate(0, 56) rotate(${finalPose.legRLower.toFixed(2)})`);
-      } else {
-        this.legL.hip.setAttribute("transform", `translate(-24, ${(-(finalPose.legLiftL || 0)).toFixed(1)}) rotate(${(finalPose.legLUpper * 0.75).toFixed(2)})`);
-        this.legR.hip.setAttribute("transform", `translate(24, ${(-(finalPose.legLiftR || 0)).toFixed(1)}) rotate(${(finalPose.legRUpper * 0.75).toFixed(2)})`);
-      }
+      this.legsGroup.setAttribute("transform", `translate(0, ${(this.hipBaseY + legOffsetY).toFixed(1)})`);
+      this.legL.hip.setAttribute(
+        "transform",
+        `translate(${this.legL.hipX}, ${(-(finalPose.legLiftL || 0)).toFixed(1)}) rotate(${(finalPose.legLUpper || 0).toFixed(2)})`
+      );
+      this.legR.hip.setAttribute(
+        "transform",
+        `translate(${this.legR.hipX}, ${(-(finalPose.legLiftR || 0)).toFixed(1)}) rotate(${(finalPose.legRUpper || 0).toFixed(2)})`
+      );
 
-      // Dynamic Z-order: bring right arm in front of torso ONLY when hand crosses in front of chest/chin
-      const needFrontArm = this.mode === "full_cutout" && finalPose.handR === "chin";
-      if (needFrontArm !== this._armRInFront) {
-        (needFrontArm ? this.frontArmsGroup : this.backArmsGroup).appendChild(this.armR.shoulder);
-        this._armRInFront = needFrontArm;
-      }
+      // Whole-Arm Gesture Sockets (left & right)
+      this._updateWholeArm(this.armL, finalPose.armLShape || "relaxed", finalPose.armLRot || 0);
+      this._updateWholeArm(this.armR, finalPose.armRShape || "relaxed", finalPose.armRRot || 0);
 
-      // Arms + swappable hands
-      if (this.mode === "full_cutout") {
-        this.armL.shoulder.setAttribute("transform", `translate(${this.armL.shX}, ${this.armL.shY}) rotate(${finalPose.armLUpper.toFixed(2)})`);
-        this.armL.elbow.setAttribute("transform", `translate(0, 46) rotate(${finalPose.armLLower.toFixed(2)})`);
-        if (this._lastHandL !== finalPose.handL) {
-          this._setHandSprite(this.armL, finalPose.handL);
-          this._lastHandL = finalPose.handL;
-        }
-
-        this.armR.shoulder.setAttribute("transform", `translate(${this.armR.shX}, ${this.armR.shY}) rotate(${finalPose.armRUpper.toFixed(2)})`);
-        this.armR.elbow.setAttribute("transform", `translate(0, 46) rotate(${finalPose.armRLower.toFixed(2)})`);
-        if (this._lastHandR !== finalPose.handR) {
-          this._setHandSprite(this.armR, finalPose.handR);
-          this._lastHandR = finalPose.handR;
-        }
-      } else {
-        // 1-segment articulated arms for secondary skins (softly damped elbow contribution into shoulder swing)
-        const aL = finalPose.armLUpper + finalPose.armLLower * 0.32;
-        const aR = finalPose.armRUpper + finalPose.armRLower * 0.32;
-        this.armL.shoulder.setAttribute("transform", `translate(${this.armL.shX}, ${this.armL.shY}) rotate(${aL.toFixed(2)})`);
-        this.armR.shoulder.setAttribute("transform", `translate(${this.armR.shX}, ${this.armR.shY}) rotate(${aR.toFixed(2)})`);
-      }
-
-      // Head tilt + speaking micro-nod + subtle lookAt directional expressiveness
-      const lookX = state.lookX ?? 0;
-      const lookY = state.lookY ?? 0;
-      const speakNod = lipSync.speaking ? Math.sin(t * 14) * 1.4 * lipSync.open : 0;
-      const hx = (finalPose.headX || 0) + lookX * 3.5;
-      const hy = (this.headBaseY ?? -131) + (finalPose.headY || 0) + lookY * 2.5;
-      const hRot = finalPose.headRot + speakNod + lookX * 4.0;
+      // Chin-Cut Head tilt + speaking micro-nod + LookAt directional expressiveness
+      const defLook = emotion.defaultLook || { x: 0, y: 0 };
+      const lookX = state.lookX !== undefined ? state.lookX : defLook.x;
+      const lookY = state.lookY !== undefined ? state.lookY : defLook.y;
+      const speakNod = lipSync.speaking ? Math.sin(t * 14) * 1.2 * lipSync.open : 0;
+      const hx = (finalPose.headX || 0) + lookX * 3.0;
+      const hy = this.headBaseY + (finalPose.headY || 0) + lookY * 2.0;
+      const hRot = finalPose.headRot + speakNod + lookX * 3.5;
       this.headPivot.setAttribute("transform", `translate(${hx.toFixed(1)}, ${hy.toFixed(1)}) rotate(${hRot.toFixed(2)})`);
 
       // Swap expression head sprite + authentic AI-painted blink frame on open-eyed emotions
@@ -598,10 +501,17 @@
       const headKey = isBlinking && headMap.blink ? headMap.blink : (headMap[emotionId] || headMap.neutral || "head_neutral");
       setImgHref(this.headImg, this._partUrl(headKey));
 
-      // Live Lip-Sync overlay (only visible while actively speaking!)
+      // Live Lip-Sync Overlay (100% AI-painted feathered mouth visemes on Brand Mascot!)
       if (lipSync && lipSync.speaking && lipSync.viseme !== "closed") {
         this.mouthGroup.style.display = "";
-        renderSpeakingMouth(this.mouthGroup, lipSync.viseme, lipSync.open, emotion.talkMood, this.skinId);
+        if (this.isPrimary && this.mouthImg && ms && ms.visemeSprites) {
+          const vPart = ms.visemeSprites[lipSync.viseme] || ms.visemeSprites.aa;
+          setImgHref(this.mouthImg, this._partUrl(vPart));
+          const sy = 0.88 + clamp(lipSync.open, 0.15, 1.0) * 0.18;
+          this.mouthGroup.setAttribute("transform", `translate(0, -30.0) scale(1, ${sy.toFixed(3)})`);
+        } else {
+          renderSecondarySpeakingMouth(this.mouthGroup, lipSync.viseme, lipSync.open, emotion.talkMood, this.skinId);
+        }
       } else {
         this.mouthGroup.style.display = "none";
       }

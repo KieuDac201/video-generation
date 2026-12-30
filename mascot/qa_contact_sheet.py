@@ -112,7 +112,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       if (sheetType === "emotions_skins") {
         document.getElementById("sheet-title").textContent = "QA Sheet 1 — 8 Emotions · 3 Skins · 6 Lip-Sync Visemes";
-        document.getElementById("sheet-sub").textContent = "Brand Mascot Rig V1 (14-Joint Modular SVG Puppet · Concept 3 Unisex)";
+        document.getElementById("sheet-sub").textContent = "Brand Mascot Rig V3 (Studio Whole-Arm Cutout Puppet · 100% Concept 3)";
 
         // Section 1: 8 Emotions (tight head+shoulders portrait)
         const t1 = document.createElement("div");
