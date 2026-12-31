@@ -1,0 +1,116 @@
+{
+  "episode_id": "fridge_principle_v3",
+  "source_topic": "Nguyên lý hoạt động của tủ lạnh",
+  "user_constraints": {
+    "duration_sec": null,
+    "style_tone": null,
+    "mascot_enabled": true,
+    "mandatory_opening": null,
+    "other_constraints": []
+  },
+  "creative_angles_explored": [
+    {
+      "angle_type": "Visual Experiment",
+      "premise": "Mở cửa tủ lạnh giữa phòng kín 40°C để giải mã trọn vẹn chu trình bơm nhiệt 4 bước",
+      "topic_fidelity_pass": true,
+      "summary_rationale": "Vừa tạo tò mò tức thì ở 0–3s, vừa dẫn tự nhiên vào đầy đủ 4 thành phần nguyên lý tủ lạnh"
+    },
+    {
+      "angle_type": "Inside The Machine",
+      "premise": "Theo chân 1 giọt môi chất lạnh đi hết 1 vòng ống đồng từ máy nén tới dàn lạnh",
+      "topic_fidelity_pass": true,
+      "summary_rationale": "Rất trực quan nhưng hook 0–2s ít tính phản trực giác bằng thí nghiệm mở cửa tủ"
+    },
+    {
+      "angle_type": "Myth Busting",
+      "premise": "Phá bỏ hiểu lầm 'tủ lạnh tự tạo hơi lạnh' — so sánh mặt trước lạnh và mặt sau nóng",
+      "topic_fidelity_pass": true,
+      "summary_rationale": "Mạnh về phá hiểu lầm nhưng cần thí nghiệm cụ thể để giữ nhịp tò mò"
+    }
+  ],
+  "selected_angle": "Visual Experiment",
+  "target_duration_sec": 36,
+  "narrative_structure": {
+    "central_question": "Tủ lạnh làm lạnh bên trong thế nào mà mở cửa cả ngày lại làm phòng nóng hơn?",
+    "viewer_expectation": "Tủ lạnh tạo ra khí lạnh nên mở cửa sẽ làm mát phòng",
+    "conflict_or_gap": "Thực tế nhiệt kế phòng tăng lên vì tủ lạnh chỉ bơm nhiệt chứ không tạo lạnh",
+    "open_loops": {
+      "primary": "Tại sao mở tủ lạnh cả ngày phòng lại nóng hơn?",
+      "secondary": [
+        "Nhiệt lấy từ đồ ăn đi đâu mất?",
+        "Nếu lấy nhiệt rồi trả lại cùng phòng thì sao không hòa nhau?"
+      ],
+      "final_resolution": "Chu trình bay hơi–nén–ngưng tụ–tiết lưu bơm nhiệt ra sau, cộng thêm điện năng máy nén biến thành nhiệt dư."
+    }
+  },
+  "aha_moment": {
+    "concept": "Chu trình bơm nhiệt 4 bước + điện năng máy nén làm tổng nhiệt xả ra lớn hơn nhiệt hút vào",
+    "viewer_previous_belief": "Tủ lạnh tạo ra khí lạnh mới",
+    "viewer_new_understanding": "Tủ lạnh chỉ vận chuyển nhiệt từ trong ra ngoài qua môi chất bay hơi/ngưng tụ và tỏa thêm nhiệt điện",
+    "visual_metaphor": "Vòng ống gas đổi màu xanh->đỏ kèm mũi tên nhiệt cam hút vào + tia điện đỏ cộng dồn xả ra sau lưng tủ",
+    "animation_sequence": "Cắt lớp vỏ tủ -> môi chất bay hơi hút nhiệt (xanh) -> máy nén ép nóng (đỏ) -> dàn sau xả nhiệt -> van tiết lưu hạ áp",
+    "reveal_time_sec": 15,
+    "understandable_without_audio": true
+  },
+  "emotional_timeline": [
+    {
+      "start_sec": 0,
+      "end_sec": 4,
+      "target_emotion": "curiosity",
+      "viewer_thought": "Mở tủ lạnh thì phải mát hơn chứ sao lại nóng hơn?",
+      "visual_trigger": "Nhiệt kế phòng vọt đỏ ngay khi khí lạnh tràn ra",
+      "audio_trigger": "Whoosh mát nhẹ rồi tiếng ping sắc",
+      "narrative_trigger": "Câu hỏi dự đoán nhị phân Lạnh hay Nóng?"
+    }
+  ],
+  "retention_timeline": [
+    {
+      "start_sec": 0,
+      "end_sec": 4,
+      "purpose": "Dừng lướt & mở vòng lặp tò mò chính",
+      "viewer_question": "Mở tủ lạnh cả ngày phòng lạnh hơn hay nóng hơn?",
+      "new_information": "Đáp án ngược trực giác: phòng nóng hơn",
+      "reason_to_continue": "Muốn biết cơ chế nào khiến khí lạnh lại làm nóng phòng",
+      "dropoff_risk": "Tưởng chỉ là câu đố mẹo không có kiến thức thật",
+      "mitigation": "Cắt lớp ngay vào bên trong tủ lạnh ở giây thứ 4",
+      "visual_action": "Cửa tủ mở, nhiệt kế tăng vọt rồi camera lao vào cắt lớp tủ",
+      "audio_action": "Tiếng mở cửa + ping sắc + nhịp trống nhẹ mở ra"
+    }
+  ],
+  "engagement_strategy": {
+    "primary_goal": "share",
+    "secondary_goal": "save",
+    "share_recipient": "Bạn cùng phòng / người thân hay mở tủ lạnh đứng hóng mát",
+    "share_message": "Đừng mở tủ lạnh cho mát phòng nữa nè, nóng thêm đó!",
+    "share_trigger_moment": "Khoảnh khắc thấy nhiệt điện từ máy nén cộng thêm vào dàn nóng phía sau",
+    "save_reason": "Hiểu gọn 4 bộ phận của tủ lạnh và điều hòa trong 36 giây",
+    "follow_reason": "Muốn xem thêm các video cắt lớp nguyên lý đồ dùng hàng ngày dễ hiểu",
+    "natural_comment_opportunity": "Hỏi xem có ai từng đứng trước tủ lạnh hóng mát mùa hè chưa"
+  },
+  "ending_options": [
+    {
+      "type": "Visual Payoff + Story Callback",
+      "description": "Tổng nhiệt phòng vọt đỏ, mascot vội đóng sầm cửa tủ lại -> nhiệt kế phòng dịu xuống xanh",
+      "selected": true
+    },
+    {
+      "type": "Knowledge Challenge",
+      "description": "Đặt câu hỏi chuyển tiếp: 'Vậy điều hòa khác tủ lạnh ở điểm nào mà lại làm mát được phòng?'",
+      "selected": false
+    }
+  ],
+  "publish_copy": {
+    "caption": "Mở tủ lạnh cả ngày cho mát phòng — tưởng tiết kiệm điều hòa ai ngờ... 🥵❄️\n\nXẻ đôi lưng tủ ra mới thấy nguyên lý bơm nhiệt thú vị cỡ nào!\n\n👉 Gửi ngay cho đứa bạn từng mở tủ lạnh hóng mát mùa hè nhé!",
+    "hashtags": [
+      "#tulanh",
+      "#nguyenlyhoatdong",
+      "#khoahoc",
+      "#vatly",
+      "#giaithich",
+      "#kienthucthuvi",
+      "#LearnOnTikTok",
+      "#xuhuong"
+    ],
+    "pinned_comment": "Thú thật đi: mùa hè nóng quá bạn đã từng mở tủ lạnh đứng hóng mát bao giờ chưa? 😂❄️"
+  }
+}

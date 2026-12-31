@@ -1,29 +1,138 @@
 {
-  "episode_id": "fridge_cool_room_v1",
+  "episode_id": "fridge_cool_room_v3",
+  "source_topic": "Nguyên lý hoạt động của tủ lạnh",
   "title": "Mở Tủ Lạnh Cả Ngày: Phòng Lạnh Hơn Hay Nóng Hơn?",
   "format": "visual_experiment",
+  "creative_angle": "Visual Experiment",
   "target_duration_band": "30-50s",
+  "mascot_enabled": true,
+  "user_constraints": {
+    "duration_sec": null,
+    "style_tone": null,
+    "mascot_enabled": true,
+    "mandatory_opening": null,
+    "other_constraints": []
+  },
   "cta_text": "👉 Gửi ngay cho đứa bạn từng mở tủ lạnh cho mát phòng!",
+  "publish_copy": {
+    "caption": "Mở tủ lạnh cả ngày cho mát phòng — tưởng tiết kiệm điều hòa ai ngờ... 🥵❄️\n\nXẻ đôi lưng tủ ra mới thấy nguyên lý bơm nhiệt bên trong thú vị cỡ nào!\n\n👉 Gửi ngay cho đứa bạn từng mở tủ lạnh hóng mát nhé!",
+    "hashtags": [
+      "#tulanh",
+      "#nguyenlyhoatdong",
+      "#khoahoc",
+      "#vatly",
+      "#giaithich",
+      "#kienthucthuvi",
+      "#LearnOnTikTok",
+      "#xuhuong"
+    ],
+    "pinned_comment": "Bạn từng thử mở tủ lạnh đứng hóng mát mùa hè bao giờ chưa? 😂 Bình luận để mình biết không phải mình mình nhé!"
+  },
   "selected_hook": {
-    "hook_type": "experiment",
-    "text": "Nếu mở cửa tủ lạnh cả ngày, căn phòng sẽ lạnh hơn hay nóng hơn?",
-    "rubric_score": 92,
-    "visual_0_3s": "0-0.5s: Mascot đổ mồ hôi kéo mạnh cửa tủ; 0.5-1.5s: Luồng khí lạnh tràn ra (whoosh); 1.5-3s: Nhiệt kế phòng bất ngờ vọt đỏ tăng nhiệt!"
+    "hook_type": "Prediction Hook",
+    "spoken_hook": "Nếu mở cửa tủ lạnh cả ngày, phòng bạn sẽ lạnh hơn hay nóng hơn?",
+    "first_frame": "Cửa tủ lạnh mở toang giữa phòng 40°C, nhiệt kế treo tường ngay cạnh sắp nhảy vạch đỏ",
+    "first_motion": "Luồng khí xanh mát tràn ra từ tủ nhưng kim nhiệt kế phòng bất ngờ vọt mạnh lên đỏ",
+    "on_screen_text": "Lạnh hay Nóng?",
+    "sound_design": "Tiếng mở cửa tủ lạnh + whoosh mát nhẹ + tiếng ping sắc khi nhiệt kế nhảy",
+    "viewer_expected_thought": "Chắc chắn lạnh hơn chứ, hơi lạnh phả ra rõ mát mà!",
+    "curiosity_gap": "Tại sao khí lạnh đang phả ra nhưng nhiệt kế lại báo phòng nóng lên?",
+    "promised_payoff": "Giải mã trọn vẹn chu trình bơm nhiệt 4 bước của tủ lạnh",
+    "transition_to_main_content": "Đáp án là nóng hơn — vì tủ lạnh không hề tự tạo ra hơi lạnh!"
+  },
+  "aha_moment": {
+    "concept": "Tủ lạnh bơm nhiệt từ bên trong ra dàn nóng phía sau, cộng thêm điện năng máy nén biến thành nhiệt dư",
+    "viewer_previous_belief": "Tủ lạnh tự sinh ra hơi lạnh mới nên mở cửa sẽ làm mát phòng",
+    "viewer_new_understanding": "Tủ lạnh chỉ vận chuyển nhiệt trong cùng phòng và tỏa thêm nhiệt điện từ máy nén",
+    "visual_metaphor": "Vòng ống môi chất lạnh xanh->đỏ kèm mũi tên nhiệt cam hút vào + tia điện đỏ cộng dồn xả ra sau lưng tủ",
+    "animation_sequence": "Cắt lớp tủ lạnh -> bay hơi hút nhiệt -> máy nén ép nóng -> dàn sau xả nhiệt lớn hơn lượng hút vào",
+    "reveal_time_sec": 12,
+    "understandable_without_audio": true
+  },
+  "emotional_timeline": [
+    {
+      "start_sec": 0,
+      "end_sec": 6,
+      "target_emotion": "curiosity",
+      "viewer_thought": "Ủa mở tủ lạnh sao phòng lại nóng hơn được?",
+      "visual_trigger": "Nhiệt kế phòng vọt đỏ ngay khi mở cửa tủ",
+      "audio_trigger": "Whoosh mát nhẹ rồi tiếng pop bất ngờ",
+      "narrative_trigger": "Câu hỏi dự đoán Lạnh hay Nóng? + đáp án ngược trực giác"
+    },
+    {
+      "start_sec": 6,
+      "end_sec": 24,
+      "target_emotion": "discovery",
+      "viewer_thought": "À ra là nhiệt chỉ bị bơm ra sau lưng tủ!",
+      "visual_trigger": "Cắt lớp 2D thấy ống gas chuyển màu và máy nén tỏa nhiệt đỏ",
+      "audio_trigger": "Nhịp nhạc nhẹ nhàng khi giải thích nguyên lý",
+      "narrative_trigger": "Giải thích từng bước bơm nhiệt + máy nén chạy điện"
+    },
+    {
+      "start_sec": 24,
+      "end_sec": 34,
+      "target_emotion": "satisfaction",
+      "viewer_thought": "Dễ hiểu thật, bảo sao lưng tủ lúc nào cũng nóng!",
+      "visual_trigger": "Tổng nhiệt tăng đỏ -> mascot đóng sầm cửa tủ -> phòng dịu lại",
+      "audio_trigger": "Sparkle chốt + pop đóng cửa gọn gàng",
+      "narrative_trigger": "Kết nối lại mở đầu và chốt ngắn gọn"
+    }
+  ],
+  "retention_timeline": [
+    {
+      "start_sec": 0,
+      "end_sec": 6,
+      "purpose": "Dừng lướt & mở vòng lặp tò mò chính",
+      "viewer_question": "Mở tủ lạnh cả ngày phòng lạnh hơn hay nóng hơn?",
+      "new_information": "Đáp án ngược trực giác: phòng nóng hơn",
+      "reason_to_continue": "Muốn biết cơ chế nào khiến khí lạnh phả ra mà phòng lại nóng lên",
+      "dropoff_risk": "Người xem nghĩ chỉ là câu đố mẹo không có giải thích thật",
+      "mitigation": "Cắt lớp thẳng vào bên trong tủ lạnh ngay giây thứ 6",
+      "visual_action": "Cửa tủ mở, khí xanh tràn ra nhưng nhiệt kế nhảy đỏ",
+      "audio_action": "Whoosh + pop sắc khi hiện đáp án Nóng hơn!"
+    },
+    {
+      "start_sec": 6,
+      "end_sec": 24,
+      "purpose": "Visual Aha Moment — Trực quan hóa nguyên lý bơm nhiệt & máy nén",
+      "viewer_question": "Nhiệt trong tủ đi đâu và tại sao không hòa nhau?",
+      "new_information": "Môi chất bay hơi hút nhiệt ra dàn nóng phía sau + máy nén chạy điện tỏa thêm nhiệt",
+      "reason_to_continue": "Muốn thấy tổng cân bằng nhiệt trong phòng kín nghiêng về bên nào",
+      "dropoff_risk": "Thuật ngữ kỹ thuật khó hiểu khiến người xem lướt qua",
+      "mitigation": "Dùng mũi tên nhiệt cam + đỏ trực quan, cắt lớp sạch sẽ, dễ hiểu khi tắt tiếng",
+      "visual_action": "Cutaway ống đồng đổi màu xanh -> đỏ + biểu đồ nhiệt xả > nhiệt hút",
+      "audio_action": "Nhịp đọc chậm vừa phải ở điểm kỹ thuật + sparkle khi máy nén phát nhiệt"
+    },
+    {
+      "start_sec": 24,
+      "end_sec": 34,
+      "purpose": "Payoff & Story Callback kết thúc gọn",
+      "viewer_question": "Kết luận cuối cùng là gì?",
+      "new_information": "Tổng nhiệt phòng chắc chắn tăng -> đóng ngay cửa tủ lại",
+      "reason_to_continue": "Chờ cú chốt hài hước đóng sầm cửa tủ nối về cảnh mở đầu",
+      "dropoff_risk": "Kéo dài outro thừa lời sau khi đã hiểu",
+      "mitigation": "Kết thúc ngay sau cú chốt, không câu giờ",
+      "visual_action": "Nhiệt kế tăng đỉnh -> đóng cửa tủ -> biểu tượng chốt sạch",
+      "audio_action": "Sparkle + pop đóng cửa gọn"
+    }
+  ],
+  "engagement_strategy": {
+    "primary_goal": "share",
+    "secondary_goal": "save",
+    "share_recipient": "Bạn bè hoặc người thân từng mở tủ lạnh cho mát phòng",
+    "share_message": "Nè xem đi, mở tủ lạnh cho mát phòng là nóng thêm đó!",
+    "share_trigger_moment": "Khoảnh khắc mũi tên nhiệt máy nén cộng thêm vào phòng",
+    "save_reason": "Nhớ nhanh nguyên lý bơm nhiệt của tủ lạnh và điều hòa",
+    "follow_reason": "Kênh giải mã nguyên lý đồ dùng hàng ngày cực dễ hiểu bằng 2D cutaway",
+    "natural_comment_opportunity": "Hỏi xem có ai từng đứng trước tủ lạnh hóng mát chưa"
   },
   "viral_hypothesis": {
     "audience": "Người thích khám phá khoa học & nguyên lý đồ dùng đời sống",
     "share_trigger": "Gửi cho bạn bè/người thân từng nghĩ mở tủ lạnh sẽ làm mát phòng",
     "save_trigger": "Lưu lại nguyên lý bơm nhiệt dễ hiểu của tủ lạnh & điều hòa",
     "follow_trigger": "Muốn xem thêm chuỗi 'Giải mã những thứ bạn sử dụng mỗi ngày'",
-    "hypothesis": "Câu hỏi nhị phân lạnh hơn hay nóng hơn khiến người xem tự đoán trong 2 giây đầu và ở lại kiểm chứng đáp án"
+    "hypothesis": "Câu hỏi nhị phân lạnh hơn hay nóng hơn kết hợp Visual Aha Moment cắt lớp bơm nhiệt giúp người xem hiểu trọn nguyên lý trong ~34s"
   },
-  "retention_timeline": [
-    { "range": "0-2s", "goal": "Dừng lướt", "beat": "Mở cửa tủ lạnh giữa trời nóng 40°C để làm mát phòng" },
-    { "range": "2-5s", "goal": "Tạo bất ngờ", "beat": "Nhiệt kế phòng không giảm mà bất ngờ tăng vọt" },
-    { "range": "5-14s", "goal": "Giải đáp một phần + Trực quan hóa", "beat": "Cắt lớp tủ lạnh: dàn lạnh chỉ di chuyển nhiệt ra dàn nóng phía sau" },
-    { "range": "14-26s", "goal": "Phát hiện quan trọng", "beat": "Máy nén tiêu thụ điện và tỏa thêm nhiệt vào chính căn phòng kín" },
-    { "range": "26-34s", "goal": "Giải đáp hoàn chỉnh + Kết nối mở đầu", "beat": "Tổng nhiệt phòng tăng lên — Mascot vội vàng đóng sầm cửa tủ" }
-  ],
   "video": {
     "width": 1080,
     "height": 1920,

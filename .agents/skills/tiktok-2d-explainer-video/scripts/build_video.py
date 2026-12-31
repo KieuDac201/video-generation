@@ -264,6 +264,25 @@ def main() -> None:
         }
         vh_path.write_text(json.dumps(vh_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    # Export ready-to-upload TikTok caption + hashtags file
+    publish_copy = cfg.get("publish_copy") or {}
+    caption_text = (publish_copy.get("caption") or "").strip()
+    raw_tags = publish_copy.get("hashtags") or []
+    hashtags = [t if str(t).startswith("#") else f"#{t}" for t in raw_tags if str(t).strip()]
+    pinned_comment = (publish_copy.get("pinned_comment") or "").strip()
+    if caption_text or hashtags:
+        cap_path = output_dir / f"{ep_id}_caption.txt"
+        parts = []
+        if caption_text:
+            parts.append(caption_text)
+        if hashtags:
+            parts.append(" ".join(hashtags))
+        body = "\n\n".join(parts)
+        if pinned_comment:
+            body += f"\n\n--- PINNED COMMENT ---\n{pinned_comment}"
+        cap_path.write_text(body + "\n", encoding="utf-8")
+        print(f"[EXPORT OK] {cap_path.name}: caption + {len(hashtags)} hashtags ready to paste", flush=True)
+
     print("[PROGRESS 100.0%] VIDEO BUILD COMPLETE! Ready for Post-Render Reviewer QA.", flush=True)
 
 

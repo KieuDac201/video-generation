@@ -1,6 +1,6 @@
 # 2D TikTok Explainer Shot Recipe Cards (`1080 × 1920`)
 
-Use these 12 proven shot recipes when planning scenes in `tiktok_planner` and building SVG layouts in `tiktok_video_producer`. Never repeat the same recipe twice in a row.
+Use these 12 proven shot recipes when planning scenes in `creative_director` and building SVG layouts in `video_producer`. Never repeat the same recipe twice in a row.
 
 | # | Recipe Name | Best Used For | Layout & Safe Zones | Camera Trajectory |
 |---|---|---|---|---|

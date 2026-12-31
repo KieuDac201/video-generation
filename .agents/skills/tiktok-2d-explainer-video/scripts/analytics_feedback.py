@@ -14,7 +14,7 @@ Usage:
   # Import batch metrics from CSV (e.g. exported from TikTok Studio or manual sheet)
   python3 scripts/analytics_feedback.py analytics/channel_knowledge.json --import-csv analytics/tiktok_metrics.csv
 
-  # Print concise Markdown learning brief for Trend Researcher & Planner agents
+  # Print concise Markdown execution-learning brief for Creative Director & Video Producer
   python3 scripts/analytics_feedback.py analytics/channel_knowledge.json --brief
 """
 
@@ -64,13 +64,17 @@ def load_knowledge(path: Path) -> dict:
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     return {
-        "schema_version": "2.0",
+        "schema_version": "3.0",
+        "learning_scope": "execution_only_never_override_user_topic",
         "channel_positioning": "Giải mã những thứ bạn sử dụng mỗi ngày bằng 2D animation trực quan",
         "updated_at": None,
         "video_history": [],
         "channel_medians": {"overall": {}, "by_cohort": {}},
         "top_performing_hooks": [],
         "top_performing_formats": [],
+        "top_performing_endings": [],
+        "pacing_and_reveal_lessons": [],
+        "mascot_and_visual_lessons": [],
         "avoid_patterns": [],
         "recent_lessons": [],
     }
@@ -290,7 +294,7 @@ def main() -> None:
     parser.add_argument("knowledge_json", help="Path to channel_knowledge.json")
     parser.add_argument("--record", help="JSON string for a single episode analytics checkpoint")
     parser.add_argument("--import-csv", help="Path to CSV file containing TikTok analytics rows")
-    parser.add_argument("--brief", action="store_true", help="Print Markdown brief for Trend Researcher & Planner")
+    parser.add_argument("--brief", action="store_true", help="Print execution-only Markdown brief for Creative Director & Video Producer (never overrides user topic)")
     args = parser.parse_args()
 
     kb_path = Path(args.knowledge_json)

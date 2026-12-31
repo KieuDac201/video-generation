@@ -55,8 +55,12 @@ Rendering thousands of high-detail SVG frames takes several minutes. **NEVER ren
    ```
    - **SHA-256 Audio Cache Guard:** `--skip-audio` only reuses cached audio if `build/<episode_id>/manifest.json` matches the current SHA-256 hash of narration, voice, rate, pitch, and SFX; otherwise audio is automatically rebuilt.
    - Verifies `1080x1920`, `30/1 fps`, `h264 yuv420p`, `aac 48000 Hz stereo`, A/V duration drift `<= 0.25s`, and actual **Integrated LUFS / True Peak (dBTP) / LRA** via FFmpeg `loudnorm=I=-14:TP=-1.2:LRA=7:print_format=json`, exporting `output/<id>_qa_report.json` and `output/<id>_viral_hypothesis.json`.
-3. **Pass 3 — Gate B Post-Render Final Video Review:**
-   - Hand `qa_report.json`, 0–3s hook frames, `kf_phone_sheet.png`, `kf_safezone_check.png`, and final MP4 specs to `tiktok_viral_reviewer` for `FINAL_VERDICT: APPROVED` before final delivery.
+3. **Pass 3 — Three-Test Visual Check & Gate B Post-Render Final Video Review:**
+   - Verify all 3 phone-first visual checks before Gate B:
+     1. **First Frame Test (`kf_00_first_frame.png`):** Compelling enough at `t = 0.05s` to stop a scroll on a phone?
+     2. **Mute Test (`kf_hook_02_1s.png`, `kf_hook_03_2s.png`, scene keyframes):** Main narrative & Visual Aha Moment understandable with zero sound?
+     3. **Phone Test (`kf_phone_sheet.png`):** Crisp legibility, contrast, and hierarchy when shrunk to mobile size?
+   - Hand the **actual rendered MP4s** (`output/<id>.mp4`, `output/<id>_no_bgm.mp4`), `output/<id>_qa_report.json`, `output/<id>_caption.txt`, 0–3s hook frames, `kf_phone_sheet.png`, and `kf_safezone_check.png` to `viral_content_reviewer` for **Gate B** (`FINAL_VERDICT: APPROVED`) before final delivery. If the reviewer environment cannot directly play MP4 video/audio, it MUST state that limitation explicitly and never claim to have watched/heard the full MP4.
 
 ---
 

@@ -30,9 +30,15 @@ Viewers immediately notice when vector art is too simple (plain ovals, uniform h
 
 ---
 
-## 2. Signature Explainer Visual Patterns
+## 2. Phone-First Visual Excellence & Signature Explainer Patterns
 
-Combine these four proven retention devices across a 60–75s episode:
+Design every frame primarily for a vertical mobile screen:
+- **Single clear focal point per frame** with unmistakable visual hierarchy, strong contrast, crisp legible text, and zero distracting decorative clutter.
+- **Purposeful motion only:** Camera moves and animations must clarify narration, knowledge, or emotion—never shake or zoom mechanically on a fixed timer.
+- **Mascot Optionality:** Show Brand Mascot Rig V3 when it adds storytelling, reaction, or warmth. Allow the mascot to **exit frame** during dense Visual Aha Moment diagrams, and omit it completely whenever `mascot_enabled: false` (e.g., user requests no mascot).
+- **Three Mandatory Visual Tests:** (1) *First Frame Test* (`0.05s` stops scroll), (2) *Mute Test* (main progression & Visual Aha Moment clear with zero sound), (3) *Phone Test* (crisp on `kf_phone_sheet.png`).
+
+Combine these four proven retention devices flexibly according to episode length:
 - **Persistent Anchor World + Cutaway:** Keep one recognizable hero environment (e.g., balcony pot cutaway, ocean-to-mountain cross-section, desk/device cutaway) so viewers stay spatially anchored between tips. Keep hero clouds/subjects below `y = 560` whenever top `step_badge` (`y = 215`) or `cta_card` (`top: 525px`) is visible.
 - **Animated Micro-Guides:** Use scrolling dashed lines/ellipses (`stroke-dasharray="18 14"` with `stroke-dashoffset = -(t * 50) % 32`) backed by a subtle dark-ink stroke (`#1D1B1A`) so cycle arrows pop clearly against any sky color, paired with crisp white pill callouts (`2–4 words`) and green check / red cross badges.
 - **Circular Macro Callouts (`r = 345–378`, centered at `x=540, y=745`):** Dim the world slightly (`rgba(24,34,48,0.34)`), pop a framed circular lens over the upper-middle canvas to show close-up science (e.g., smiling seeds, brush sweeping pollen, chemical/mechanical reaction, progressive color change), and pair with live infographic gauges (animated thermometer, droplet counter badge).
